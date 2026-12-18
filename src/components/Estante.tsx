@@ -1,6 +1,7 @@
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Item } from "../domain/types";
 import { coresDaLombada } from "../lib/color";
+import { Lagartixa } from "../lib/loja";
 import { ALTURA_CORNIJA, alturaLombada, dividirLinhas, ajustar, larguraLombada, naGrade, variante } from "../lib/shelf";
 
 interface Props {
@@ -14,6 +15,8 @@ interface Props {
   fotoFundo?: boolean;
   /** Enfeites em cima do móvel. */
   emCima?: ReactNode;
+  /** A lagartixa mora na última porta do armário. */
+  aoAbrirLoja?: () => void;
   /** Mensagem sobre as prateleiras, usada quando não há livros. */
   children?: ReactNode;
   aoPassar?: (item: Item | null, el?: HTMLElement) => void;
@@ -22,7 +25,7 @@ interface Props {
 
 const sobrenome = (autor: string) => autor.split(",")[0].trim().split(/\s+/).pop() ?? "";
 
-export function Estante({ itens, escala = 1, preencher = false, interativa = true, filtroGenero, fotoFundo, emCima, children, aoPassar, aoEscolher }: Props) {
+export function Estante({ itens, escala = 1, preencher = false, interativa = true, filtroGenero, fotoFundo, emCima, children, aoPassar, aoEscolher, aoAbrirLoja }: Props) {
   const movel = useRef<HTMLDivElement>(null);
   const ref = useRef<HTMLDivElement>(null);
   const [largura, setLargura] = useState(700);
@@ -86,7 +89,7 @@ export function Estante({ itens, escala = 1, preencher = false, interativa = tru
                     {...props}
                   >
                     <span className="t" style={{ fontSize: fonte }}>{livro.titulo}</span>
-                    {preencher && autor.length * 6.4 <= w - 9 ? <span className="au">{autor}</span> : <span className="mk" />}
+                    {preencher && autor.length * 6.4 <= w - 12 ? <span className="au">{autor}</span> : <span className="mk" />}
                   </Tag>
                 );
               })}
@@ -96,7 +99,12 @@ export function Estante({ itens, escala = 1, preencher = false, interativa = tru
         ))}
         {children && <div className="aviso-estante">{children}</div>}
       </div>
-      {preencher && <div className="armario" aria-hidden="true"><i /><i /><i /><i /></div>}
+      {preencher && (
+        <div className="armario">
+          <i /><i /><i />
+          <button className="lojinha" type="button" aria-label="Abrir a loja da lagartixa" onClick={aoAbrirLoja}><span className="placa">Loja</span><Lagartixa px={4} /></button>
+        </div>
+      )}
     </div>
   );
 }

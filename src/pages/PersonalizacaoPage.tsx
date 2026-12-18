@@ -2,8 +2,9 @@ import { useMemo, useRef } from "react";
 import { Cores } from "../components/Cores";
 import { Estante } from "../components/Estante";
 import { definirImagem, itensDe, salvarPrefs, useEstado } from "../data/store";
+import { GATOS_DA_CASA, type GatoId } from "../domain/loja";
 import { Topo } from "../components/Topo";
-import { PELAGENS, PREFERENCIAS_PADRAO, type Item, type Pelagem, type Tema } from "../domain/types";
+import { PREFERENCIAS_PADRAO, type Item, type Tema } from "../domain/types";
 import { prepararFoto } from "../lib/image";
 import { ordenarParaEstante } from "../lib/shelf";
 import { aviso } from "../ui";
@@ -49,16 +50,12 @@ export function PersonalizacaoPage() {
             {TEMAS.map(([t, nome]) => <button key={t} type="button" aria-pressed={e.prefs.tema === t} onClick={() => salvarPrefs({ tema: t })}>{nome}</button>)}
           </div>
         </div>
-        <div className="card"><h3>Gatos</h3><p className="sub">Clique neles em cima da estante: um salta, o outro ronrona.</p>
+        <div className="card"><h3>Gatos</h3><p className="sub">O siamês ronrona com carinho. Os outros dois trocam de lugar quando você clica.</p>
           <label className="liga"><input type="checkbox" checked={e.prefs.gatos} onChange={(ev) => salvarPrefs({ gatos: ev.target.checked })} /> Mostrar os gatos</label>
           {e.prefs.gatos && <div className="form2" style={{ marginTop: 14 }}>
-            {(["Gato sentado", "Gato que dorme"] as const).map((nome, i) => (
-              <div className="field" key={nome}><label htmlFor={`gato${i}`}>{nome}</label>
-                <select id={`gato${i}`} value={e.prefs.pelagens[i]} onChange={(ev) => {
-                  const p: [Pelagem, Pelagem] = [...e.prefs.pelagens];
-                  p[i] = ev.target.value as Pelagem;
-                  void salvarPrefs({ pelagens: p });
-                }}>{Object.entries(PELAGENS).map(([k, v]) => <option key={k} value={k}>{v.nome}</option>)}</select>
+            {(Object.keys(GATOS_DA_CASA) as GatoId[]).map((id) => (
+              <div className="field" key={id}><label htmlFor={`gato-${id}`}>Nome: {GATOS_DA_CASA[id].toLowerCase()}</label>
+                <input id={`gato-${id}`} type="text" maxLength={20} autoComplete="off" defaultValue={e.prefs.nomesDosGatos[id] ?? ""} onBlur={(ev) => salvarPrefs({ nomesDosGatos: { ...e.prefs.nomesDosGatos, [id]: ev.target.value.trim() } })} />
               </div>
             ))}
           </div>}

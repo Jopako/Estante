@@ -26,6 +26,8 @@
   --papel: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' shape-rendering='crispEdges'%3E%3Cpath d='M15 9h3v3h-3zM12 12h3v3h-3zM18 12h3v3h-3zM15 15h3v9h-3zM18 18h3v3h-3zM51 45h3v3h-3zM48 48h3v3h-3zM54 48h3v3h-3zM51 51h3v9h-3zM48 54h3v3h-3z' fill='%23fff' opacity='.08'/%3E%3C/svg%3E");
   color-scheme: dark;
 }
+:root[data-papel="ceu"] { --wall: #bccaf2; --line: #a9b5dc; --papel: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' shape-rendering='crispEdges'%3E%3Cpath d='M18 12h9v3h-9zM15 15h6v3h-6zM12 18h6v9h-6zM15 27h6v3h-6zM18 30h9v3h-9zM66 15h3v3h-3zM63 18h9v3h-9zM66 21h3v3h-3zM69 63h3v3h-3zM66 66h9v3h-9zM69 69h3v3h-3zM24 66h3v3h-3zM45 48h3v3h-3zM84 42h3v3h-3zM39 84h3v3h-3z' fill='%23fff7c9' opacity='.85'/%3E%3C/svg%3E"); }
+:root[data-theme="dark"][data-papel="ceu"] { --wall: #1b1c45; --line: #4b5690; --papel: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' shape-rendering='crispEdges'%3E%3Cpath d='M18 12h9v3h-9zM15 15h6v3h-6zM12 18h6v9h-6zM15 27h6v3h-6zM18 30h9v3h-9zM66 15h3v3h-3zM63 18h9v3h-9zM66 21h3v3h-3zM69 63h3v3h-3zM66 66h9v3h-9zM69 69h3v3h-3zM24 66h3v3h-3zM45 48h3v3h-3zM84 42h3v3h-3zM39 84h3v3h-3z' fill='%23ffe28a' opacity='.4'/%3E%3C/svg%3E"); }
 * { box-sizing: border-box; border-radius: 0; font-variant-ligatures: none; }
 body { margin: 0; background: var(--wall) var(--papel); color: var(--fg); font: 20px/1.25 var(--font-body); min-height: 100dvh; font-variant-ligatures: none; }
 h1, h2, h3 { font-family: var(--font-display); font-weight: 400; margin: 0; text-wrap: balance; }
@@ -82,14 +84,14 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 /* sala com a estante */
 .sala {
   /* largura da parede de cada lado: mínimo, proporção da janela, máximo */
-  --parede: clamp(9px, 19.5vw, 110px);
-  min-height: 100dvh; display: flex; flex-direction: column;
+  --parede: clamp(9px, 13vw, 260px);
+  position: relative; min-height: 100dvh; display: flex; flex-direction: column;
   background: linear-gradient(var(--contorno) 3px, color-mix(in srgb, var(--wall), #fff 42%) 3px 9px, color-mix(in srgb, var(--wall), #fff 20%) 9px 39px, color-mix(in srgb, var(--wall), #000 24%) 39px) bottom / 100% 45px no-repeat;
 }
 .sala > .topo { padding: 18px max(14px, var(--parede)) 14px; pointer-events: none; }
 .sala > .topo > * { pointer-events: auto; }
 .sala > .topo > .topo-tit { pointer-events: none; }
-.sala.com-gatos > .topo { min-height: 111px; }
+.sala.com-gatos > .topo { min-height: 186px; align-items: flex-start; }
 .movel { position: relative; }
 /* o móvel fica no chão e cresce para cima */
 .movel.cheio { margin-top: auto !important; display: flex; flex-direction: column; margin: 0 var(--parede); box-shadow: 9px 0 0 rgba(0,0,0,.2); }
@@ -156,22 +158,26 @@ button.spine:focus-visible { outline: 0; filter: brightness(1.4); }
 .gatos { position: absolute; left: 0; right: 0; bottom: 100%; height: 0; z-index: 2; }
 .gato { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; --ox: 0px; --oy: 0px; }
 .gato svg { display: block; width: 100%; height: auto; overflow: visible; }
-.gato.sentado { left: 37.5%; width: 84px; top: -78px; transition: left .7s steps(14); z-index: 2; }
-.gato.sentado.direita { left: 61%; }
-.gato.deitado { width: 156px; left: 46%; top: -72px; }
+/* --g é o lado do pixel dos bichos; a largura e a linha de apoio vêm do desenho */
+.gato { --g: 3px; width: calc(var(--w) * var(--g)); top: calc(var(--base) * var(--g) * -1); transition: left .72s steps(16); }
+.gato.siames { left: 8%; }
+.gato.cinza, .trocados .gato.tricolor { left: 40%; }
+.gato.tricolor, .trocados .gato.cinza { left: 57%; }
 .gato .q1 { visibility: hidden; }
 .gato .q0 { animation: some 1.8s steps(1) infinite; }
 .gato .q1 { animation: surge 1.8s steps(1) infinite; }
-.gato.deitado .quadro { animation-duration: 2.6s; }
+.gato.siames .quadro { animation-duration: 2.6s; }
 .gato .pupila { transform: translate(var(--ox), var(--oy)); }
 .gato .palpebra { opacity: 0; animation: piscar 4.8s steps(1) infinite; }
-.gato.saltando svg { animation: salto .7s steps(10); }
+.gato.saltando { z-index: 2; }
+.gato.saltando svg { animation: salto .72s steps(12); }
+.gato.passando svg { animation: pulinho .36s steps(4) 2; }
 .festa .gato svg { animation: pulinho .5s steps(4) 3; }
-.ronrom { position: absolute; left: -24px; top: -21px; font: 400 24px/1 var(--font-display); color: var(--fg); animation: ronrom 4.5s steps(12) forwards; }
+.ronrom { position: absolute; left: 52%; top: -21px; font: 400 24px/1 var(--font-display); color: var(--fg); animation: ronrom 4.5s steps(12) forwards; }
 @keyframes some { 50% { visibility: hidden; } }
 @keyframes surge { 50% { visibility: visible; } }
 @keyframes piscar { 95% { opacity: 1; } 98% { opacity: 0; } }
-@keyframes salto { 50% { transform: translateY(-36px); } }
+@keyframes salto { 50% { transform: translateY(-60px); } }
 @keyframes pulinho { 50% { transform: translateY(-15px); } }
 @keyframes ronrom { 0% { opacity: 0; transform: translateY(9px); } 12%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-6px); } }
 
@@ -358,20 +364,67 @@ textarea { max-width: none; min-height: 84px; resize: vertical; }
 .cover.mini-capa .cv-title { display: none; }
 .cover.mini-capa .pix { width: 36px; height: 36px; margin-left: 6px; }
 
+/* loja: traças, lagartixa e lugares da sala */
+.tracas { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.traca { flex: none; }
+.armario .lojinha { position: relative; overflow: hidden; border: 3px solid var(--wood-k); border-bottom: 0; padding: 0; cursor: pointer; display: grid; justify-items: center; align-items: end;
+  background: linear-gradient(transparent calc(100% - 24px), var(--wood-k) calc(100% - 24px) calc(100% - 21px), var(--wood-hi) calc(100% - 21px) calc(100% - 18px), var(--wood) calc(100% - 18px)), radial-gradient(circle at 50% 60%, #8a5a2b 0 54px, #5d3a1e 54px 90px, #33200f 90px); }
+.lojinha .lagartixa { position: absolute; left: 50%; margin-left: -48px; top: 12px; clip-path: inset(0 0 0 0); transition: transform .15s steps(3); }
+.lojinha:hover .lagartixa, .lojinha:focus-visible .lagartixa { transform: translateY(-6px); }
+.lojinha::after { content: ""; position: absolute; inset: auto 0 0; height: 24px; background: linear-gradient(var(--wood-k) 3px, var(--wood-hi) 3px 6px, transparent 6px), var(--veios), var(--wood); }
+.placa { position: absolute; z-index: 1; left: 12px; top: 12px; font: 400 22px/1 var(--font-display); background: var(--latao); color: #3a2208; padding: 3px 9px 4px; box-shadow: 0 0 0 3px var(--wood-k); }
+.lagartixa { display: block; }
+.lagartixa .palpebra { opacity: 0; animation: piscar 4.1s steps(1) infinite; }
+.lugar { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+.lugar .arte { display: block; }
+.lugar:hover .arte { filter: brightness(1.12); }
+.lugar.parede-esq, .lugar.parede-dir { top: 36vh; width: 126px; height: 144px; }
+.lugar.parede-esq { left: calc((var(--parede) - 6px - 126px) / 2); }
+.lugar.parede-dir { right: calc((var(--parede) - 6px - 126px) / 2); }
+.lugar.topo { z-index: 1; left: 79%; bottom: 100%; width: 120px; height: 117px; align-items: start; }
+.lugar.vago { border: 3px dashed color-mix(in srgb, var(--wall), var(--fg) 32%); opacity: .55; }
+.lugar.vago::after { content: "+"; font: 30px/1 var(--font-body); color: color-mix(in srgb, var(--wall), var(--fg) 45%); }
+.lugar.topo.vago { align-items: center; }
+.lugar.vago:hover, .lugar.vago:focus-visible { opacity: 1; }
+.lugar.parede-esq:not(.vago) .arte, .lugar.parede-dir:not(.vago) .arte { box-shadow: 6px 6px 0 rgba(0,0,0,.18); }
+.balcao { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 18px; align-items: center; }
+.balcao-cena { padding: 12px 18px 0; background: #5d3a1e; border: 3px solid var(--contorno); border-bottom: 12px solid #8a5a2b; }
+.fala { position: relative; margin: 0; padding: 14px 16px; background: var(--bg); border: 3px solid var(--contorno); font-size: 22px; line-height: 1.15; }
+.fala::before { content: ""; position: absolute; left: -12px; top: 50%; width: 12px; height: 9px; background: linear-gradient(var(--contorno) 3px, var(--bg) 3px 6px, var(--contorno) 6px); }
+.balcao-saldo { display: grid; justify-items: center; gap: 4px; color: var(--muted); }
+.balcao-saldo .tracas { font: 400 36px/1 var(--font-display); color: var(--fg); }
+.mercadorias { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 18px; }
+.mercadorias li { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.mercadorias h3 { font-size: 25px; line-height: 1; }
+.mercadorias p { margin: 0 0 4px; color: var(--muted); line-height: 1.1; flex: 1; }
+.mercadorias .btn { align-self: flex-start; gap: 10px; }
+.mercadorias .field { gap: 2px; }
+.vitrine { height: 120px; display: grid; place-items: center; background: var(--bg); border: 3px solid var(--contorno); }
+.mercadorias .meu .vitrine { background: var(--accent-soft); }
+.note-loja { color: var(--muted); }
+
 @media (max-width: 1080px) {
-  .sala.com-gatos > .topo { min-height: 0; }
-  .sala.com-gatos { --gatos: 81px; }
-  .sala.com-gatos > .topo { margin-bottom: 81px; }
+  .sala.com-gatos > .topo { min-height: 0; align-items: center; }
+  .sala.com-gatos { --gatos: 162px; }
+  .sala.com-gatos > .topo { margin-bottom: 162px; }
 }
+/* parede estreita demais para os quadros */
+@media (max-width: 1010px) { .lugar.parede-esq, .lugar.parede-dir { display: none; } }
 @media (max-width: 600px) {
   .sala { --parede: 9px; }
   .topo { flex-wrap: wrap; }
   .topo-tit { flex: 1 1 60%; }
   .topo .tools { margin-left: auto; }
-  .gato.sentado { left: 8%; }
-  .gato.sentado.direita { left: 76%; }
-  .gato.deitado { left: 34%; }
+  .gato { --g: 2px; }
+  .gato.siames { left: 1%; }
+  .gato.cinza, .trocados .gato.tricolor { left: 41%; }
+  .gato.tricolor, .trocados .gato.cinza { left: 69%; }
+  .sala.com-gatos { --gatos: 110px; }
+  .sala.com-gatos > .topo { margin-bottom: 110px; }
   .armario { grid-template-columns: 1fr 1fr; }
+  .lugar { display: none; }
+  .balcao { grid-template-columns: auto minmax(0, 1fr); }
+  .balcao-saldo { grid-column: 1 / -1; display: flex; justify-content: space-between; }
   .work { grid-template-columns: 44px minmax(0, 1fr); }
   .work .srcs { grid-column: 2; }
   .dlg-cover { grid-template-columns: 96px minmax(0, 1fr); }

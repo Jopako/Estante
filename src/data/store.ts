@@ -1,7 +1,9 @@
 import { useSyncExternalStore } from "react";
 import { repo } from "./index";
 import type { Backup, ImagemChave } from "./repo";
+import { arrumar, atualizarLugares, carteira, ITENS, lugaresPara, type ItemId, type LugarId } from "../domain/loja";
 import { META_PADRAO, PREFERENCIAS_PADRAO, type Item, type Leitura, type Livro, type Meta, type Preferencias } from "../domain/types";
+
 
 export interface Estado {
   carregado: boolean;
@@ -58,7 +60,7 @@ export async function recarregar(): Promise<void> {
     livros,
     leituras,
     metas,
-    prefs: { ...PREFERENCIAS_PADRAO, ...prefs },
+    prefs: { ...PREFERENCIAS_PADRAO, ...prefs, lugares: atualizarLugares(prefs?.lugares ?? {}) },
     capas,
     fundoUrl: nova(fundo),
     avatarUrl: nova(avatar),
@@ -119,6 +121,24 @@ export async function salvarPrefs(p: Partial<Preferencias>) {
   await repo.config.salvarPreferencias(p);
   await recarregar();
 }
+/** Uma operação da loja por vez: cada uma parte do resultado da anterior, mesmo com cliques rápidos. */
+let filaDaLoja: Promise<unknown> = Promise.resolve();
+function naFila<T>(f: () => Promise<T>): Promise<T> {
+  const r = filaDaLoja.then(f);
+  filaDaLoja = r.catch(() => undefined);
+  return r;
+}
+/** Compra e já põe no primeiro lugar livre. Devolve falso se não houver saldo ou se já for seu. */
+export const comprar = (item: ItemId): Promise<boolean> =>
+  naFila(async () => {
+    const { compras, lugares } = estado.prefs;
+    if (compras.some((c) => c.item === item) || carteira(itensDe(estado), compras).saldo < ITENS[item].preco) return false;
+    const livre = lugaresPara(item).find((l) => !lugares[l]) ?? null;
+    await salvarPrefs({ compras: [...compras, { item, preco: ITENS[item].preco, em: Date.now() }], lugares: arrumar(lugares, item, livre) });
+    return true;
+  });
+export const arrumarItem = (item: ItemId, lugar: LugarId | null): Promise<void> =>
+  naFila(() => salvarPrefs({ lugares: arrumar(estado.prefs.lugares, item, lugar) }));
 export async function definirImagem(chave: ImagemChave, blob: Blob | null) {
   await repo.config.salvarImagem(chave, blob);
   await recarregar();

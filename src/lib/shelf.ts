@@ -47,13 +47,13 @@ const alturaDaLinha = (escala: number) => naGrade(300 * escala);
  * para de encolher e a página rola.
  */
 export function ajustar(itens: Item[], altura: number, largura: number): { escala: number; linhas: Item[][]; alturaLinha: number } {
-  const maior = largura < 600 ? 0.95 : 1.25;
-  for (let escala = maior; escala >= 0.75; escala -= 0.05) {
+  const maior = largura < 600 ? 0.85 : 1.05;
+  for (let escala = maior; escala >= 0.7; escala -= 0.05) {
     const linhas = dividirLinhas(itens, largura, escala);
     const alturaLinha = alturaDaLinha(escala);
-    if (linhas.length === 1 || linhas.length * (alturaLinha + ALTURA_PRANCHA) + ALTURA_ARMARIO <= altura) return { escala, linhas, alturaLinha };
+    if (linhas.length * (alturaLinha + ALTURA_PRANCHA) + ALTURA_ARMARIO <= altura) return { escala, linhas, alturaLinha };
   }
-  const escala = 0.9;
+  const escala = 0.85;
   return { escala, linhas: dividirLinhas(itens, largura, escala), alturaLinha: alturaDaLinha(escala) };
 }
 

@@ -1,12 +1,15 @@
 import type { ReactNode } from "react";
-import { salvarPrefs, useEstado } from "../data/store";
+import { itensDe, salvarPrefs, useEstado } from "../data/store";
+import { carteira } from "../domain/loja";
 import { Pix } from "../lib/pixel";
-import { Avatar, useEscuro } from "../ui";
+import { abrirLoja, Avatar, useEscuro } from "../ui";
+import { Tracas } from "./Loja";
 
 /** Cabeçalho de todas as telas: foto (leva ao Perfil), título, ações da tela e a luz da sala. */
 export function Topo({ titulo, sub, children }: { titulo: string; sub?: ReactNode; children?: ReactNode }) {
   const e = useEstado();
   const escuro = useEscuro(e.prefs.tema);
+  const { saldo } = carteira(itensDe(e), e.prefs.compras);
   const rotulo = escuro ? "Acender a luz (tema claro)" : "Apagar a luz (tema escuro)";
   return (
     <header className="topo">
@@ -14,6 +17,7 @@ export function Topo({ titulo, sub, children }: { titulo: string; sub?: ReactNod
       <div className="topo-tit"><h1>{titulo}</h1>{sub && <p>{sub}</p>}</div>
       <div className="tools">
         {children}
+        <button className="btn ghost" type="button" title="Loja da lagartixa" aria-label={`Loja da lagartixa: você tem ${saldo} traças`} onClick={abrirLoja}><Tracas n={saldo} /></button>
         <button className="btn ghost so-icone" type="button" aria-label={rotulo} title={rotulo} onClick={() => salvarPrefs({ tema: escuro ? "claro" : "escuro" })}>
           <Pix nome="luz" />
         </button>

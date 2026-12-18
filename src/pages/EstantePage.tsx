@@ -3,12 +3,14 @@ import { CapaCard } from "../components/CapaCard";
 import { Estante } from "../components/Estante";
 import { Gatos } from "../components/Gatos";
 import { LivroDialog } from "../components/LivroDialog";
+import { Lugar } from "../components/Loja";
 import { Topo } from "../components/Topo";
 import { itensDe, metaDoAno, useEstado } from "../data/store";
 import { PREFERENCIAS_PADRAO, type Item } from "../domain/types";
 import { Pix } from "../lib/pixel";
 import { ordenarParaEstante } from "../lib/shelf";
 import { anosComLeitura, noAno } from "../lib/stats";
+import { abrirLoja } from "../ui";
 
 export function EstantePage({ aoAdicionar }: { aoAdicionar: () => void }) {
   const e = useEstado();
@@ -71,12 +73,18 @@ export function EstantePage({ aoAdicionar }: { aoAdicionar: () => void }) {
         )}
       </Topo>
 
+      <Lugar id="parede-esq" aoAbrir={abrirLoja} />
+      <Lugar id="parede-dir" aoAbrir={abrirLoja} />
       <Estante
         preencher
         itens={doAno}
         filtroGenero={ativo}
         fotoFundo={!!e.fundoUrl}
-        emCima={e.prefs.gatos && <Gatos pelagens={e.prefs.pelagens} />}
+        aoAbrirLoja={abrirLoja}
+        emCima={<>
+          {e.prefs.gatos && <Gatos lugares={e.prefs.lugares} nomes={e.prefs.nomesDosGatos} />}
+          <Lugar id="topo" aoAbrir={abrirLoja} />
+        </>}
         aoPassar={(item, el) => setPassando(item && el ? { item, el } : null)}
         aoEscolher={(i) => { setPassando(null); setAberto(i.leitura.id); }}
       >

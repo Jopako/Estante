@@ -1,52 +1,57 @@
-import { useEffect, useRef, useState } from "react";
-import { PELAGENS, type Pelagem } from "../domain/types";
-import { GATO_DEITADO, GATO_SENTADO } from "../lib/gatos";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { GATOS_DA_CASA, ITENS, type Arrumacao, type GatoId } from "../domain/loja";
+import { GATOS } from "../lib/gatos";
+import { AcessorioNoGato } from "../lib/loja";
 import { FESTA } from "../ui";
 
-const pelos = (p: Pelagem) => {
-  const c = PELAGENS[p] ?? PELAGENS.laranja;
-  return { ["--pelo" as string]: c.pelo, ["--listra" as string]: c.listra, ["--claro" as string]: c.claro, ["--olho" as string]: c.olho };
-};
-
-/** Um olho de 3 x 3 pixels. A pupila anda de pixel em pixel (--ox e --oy são inteiros). */
-function Olho({ x, y, aberto }: { x: number; y: number; aberto: boolean }) {
-  if (!aberto) return <path d={`M${x} ${y + 1}h1v1h-1zM${x + 1} ${y + 2}h1v1h-1zM${x + 2} ${y + 1}h1v1h-1z`} fill="var(--contorno)" />;
+/** Um olho de 4 x 4 pixels. A pupila anda de pixel em pixel (--ox e --oy são inteiros). */
+function Olho({ x, y, cor, palpebra, semicerrado }: { x: number; y: number; cor: string; palpebra: string; semicerrado: boolean }) {
+  if (semicerrado) return (
+    <g>
+      <path d={`M${x} ${y + 1}h4v1h-4z`} fill="#1a1318" />
+      <path d={`M${x} ${y + 2}h4v1h-4z`} fill={cor} />
+      <path d={`M${x + 2} ${y + 2}h1v1h-1z`} fill="#1a1318" />
+      <path className="palpebra" d={`M${x} ${y + 2}h4v1h-4z`} fill="#1a1318" />
+    </g>
+  );
   return (
     <g>
-      <path d={`M${x} ${y}h3v3h-3z`} fill="var(--olho)" />
-      <path className="pupila" d={`M${x + 1} ${y}h1v2h-1z`} fill="#14121c" />
-      <path className="palpebra" d={`M${x} ${y}h3v3h-3z`} fill="var(--pelo)" />
-      <path className="palpebra" d={`M${x} ${y + 1}h3v1h-3z`} fill="var(--contorno)" />
+      <path d={`M${x} ${y}h4v4h-4z`} fill={cor} />
+      <g className="pupila"><path d={`M${x + 1} ${y}h2v3h-2z`} fill="#14121c" /><path d={`M${x + 1} ${y}h1v1h-1z`} fill="#fff" /></g>
+      <path className="palpebra" d={`M${x} ${y}h4v4h-4z`} fill={palpebra} />
+      <path className="palpebra" d={`M${x} ${y + 2}h4v1h-4z`} fill="#1a1318" />
     </g>
   );
 }
 
-const COR: Record<string, string> = { K: "var(--contorno)", F: "var(--pelo)", S: "var(--listra)", C: "var(--claro)", R: "#e59a94", N: "#e07a78" };
-
-function Bicho({ desenho, aberto }: { desenho: typeof GATO_SENTADO | typeof GATO_DEITADO; aberto: boolean }) {
+function Bicho({ id, semicerrado = false, usa }: { id: GatoId; semicerrado?: boolean; usa?: Arrumacao["gato-cinza"] }) {
+  const g = GATOS[id];
   return (
-    <svg viewBox={`0 0 ${desenho.w} ${desenho.h}`} aria-hidden="true" shapeRendering="crispEdges">
-      {desenho.quadros.map((q, i) => (
-        <g key={i} className={`quadro q${i}`}>{Object.entries(q).map(([c, d]) => <path key={c} d={d} fill={COR[c]} />)}</g>
+    <svg viewBox={`0 0 ${g.w} ${g.h}`} aria-hidden="true" shapeRendering="crispEdges">
+      {g.quadros.map((q, i) => (
+        <g key={i} className={`quadro q${i}`}>{Object.entries(q).map(([c, d]) => <path key={c} d={d} fill={g.cores[c] ?? "var(--contorno)"} />)}</g>
       ))}
-      {desenho.olhos.map(([x, y]) => <Olho key={x} x={x} y={y} aberto={aberto} />)}
+      {g.olhos.map((o) => <Olho key={o.x} x={o.x} y={o.y} cor={g.corOlho} palpebra={g.cores[o.palpebra]} semicerrado={semicerrado} />)}
+      {usa && ITENS[usa] && <AcessorioNoGato item={usa} x={g.laco[0]} y={g.laco[1]} />}
     </svg>
   );
 }
 
+type Nomes = Partial<Record<GatoId, string>>;
+
 /**
- * Os dois gatos em cima da estante. O sentado segue o cursor com os olhos e, ao ser clicado,
- * salta por cima do outro. O que dorme acorda e ronrona com carinho. Os dois pulam quando entra
- * um livro ou uma leitura termina.
+ * Os três gatos da casa, em cima da estante. O siamês fica deitado, de olho semicerrado, e com carinho
+ * abre os olhos e ronrona. O cinza e a tricolor seguem o cursor e, ao clicar em um, trocam de lugar num
+ * salto. Todos pulam quando entra um livro ou uma leitura termina.
  */
-export function Gatos({ pelagens }: { pelagens: [Pelagem, Pelagem] }) {
+export function Gatos({ lugares, nomes }: { lugares: Arrumacao; nomes: Nomes }) {
   const ref = useRef<HTMLDivElement>(null);
-  /** De que lado do gato que dorme o outro está: 0 esquerda, 1 direita. */
-  const [lugar, setLugar] = useState(0);
-  const [saltando, setSaltando] = useState(false);
+  const [trocados, setTrocados] = useState(false);
+  const [saltando, setSaltando] = useState<GatoId | null>(null);
   const [acordado, setAcordado] = useState(false);
   const [festa, setFesta] = useState(false);
-  const relogio = useRef<ReturnType<typeof setTimeout>>();
+  const soneca = useRef<ReturnType<typeof setTimeout>>();
+  const pouso = useRef<ReturnType<typeof setTimeout>>();
 
   useEffect(() => {
     let quadro = 0;
@@ -55,9 +60,9 @@ export function Gatos({ pelagens }: { pelagens: [Pelagem, Pelagem] }) {
       quadro = requestAnimationFrame(() => {
         ref.current?.querySelectorAll<HTMLElement>(".gato").forEach((g) => {
           const r = g.getBoundingClientRect();
-          const dx = ev.clientX - (r.left + r.width / 2), dy = ev.clientY - (r.top + r.height * 0.3);
-          g.style.setProperty("--ox", `${Math.abs(dx) < 30 ? 0 : Math.sign(dx)}px`);
-          g.style.setProperty("--oy", `${dy > 25 ? 1 : 0}px`);
+          const dx = ev.clientX - (r.left + r.width * 0.4), dy = ev.clientY - (r.top + r.height * 0.3);
+          g.style.setProperty("--ox", `${Math.abs(dx) < 40 ? 0 : Math.sign(dx)}px`);
+          g.style.setProperty("--oy", `${dy > 40 ? 1 : 0}px`);
         });
       });
     };
@@ -74,34 +79,36 @@ export function Gatos({ pelagens }: { pelagens: [Pelagem, Pelagem] }) {
       window.removeEventListener(FESTA, comemorar);
       cancelAnimationFrame(quadro);
       clearTimeout(fim);
-      clearTimeout(relogio.current);
+      clearTimeout(soneca.current);
+      clearTimeout(pouso.current);
     };
   }, []);
 
   const carinho = () => {
     setAcordado(true);
-    clearTimeout(relogio.current);
-    relogio.current = setTimeout(() => setAcordado(false), 4500);
+    clearTimeout(soneca.current);
+    soneca.current = setTimeout(() => setAcordado(false), 4500);
   };
+  const trocar = (quem: GatoId) => {
+    if (saltando) return;
+    setSaltando(quem);
+    setTrocados((t) => !t);
+    pouso.current = setTimeout(() => setSaltando(null), 760);
+  };
+  const nome = (id: GatoId) => nomes[id]?.trim() || GATOS_DA_CASA[id];
+  const medidas = (id: GatoId) => ({ ["--w" as string]: GATOS[id].w, ["--base" as string]: GATOS[id].base }) as CSSProperties;
 
-  const desperto = acordado || festa;
   return (
-    <div className={"gatos" + (festa ? " festa" : "")} ref={ref}>
-      <button type="button" className={"gato deitado" + (desperto ? " acordado" : "")} style={pelos(pelagens[1])} aria-label="Fazer carinho no gato que dorme" onClick={carinho}>
+    <div className={"gatos" + (festa ? " festa" : "") + (trocados ? " trocados" : "")} ref={ref}>
+      <button type="button" className="gato siames" style={medidas("siames")} title={nomes.siames} aria-label={`Fazer carinho: ${nome("siames")}`} onClick={carinho}>
         {acordado && <span className="ronrom" aria-hidden="true">prrr…</span>}
-        <Bicho desenho={GATO_DEITADO} aberto={desperto} />
+        <Bicho id="siames" semicerrado={!acordado && !festa} usa={lugares["gato-siames"]} />
       </button>
-
-      <button
-        type="button"
-        className={"gato sentado" + (lugar ? " direita" : "") + (saltando ? " saltando" : "")}
-        style={pelos(pelagens[0])}
-        aria-label="Chamar o gato sentado"
-        disabled={saltando}
-        onClick={() => { setSaltando(true); setLugar((l) => 1 - l); setTimeout(() => setSaltando(false), 720); }}
-      >
-        <Bicho desenho={GATO_SENTADO} aberto />
-      </button>
+      {(["cinza", "tricolor"] as const).map((id) => (
+        <button key={id} type="button" className={`gato ${id}` + (saltando ? (saltando === id ? " saltando" : " passando") : "")} style={medidas(id)} title={nomes[id]} aria-label={`Chamar: ${nome(id)}`} onClick={() => trocar(id)}>
+          <Bicho id={id} usa={lugares[`gato-${id}`]} />
+        </button>
+      ))}
     </div>
   );
 }

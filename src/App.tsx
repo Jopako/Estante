@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { AdicionarLivro } from "./components/AdicionarLivro";
+import { Loja } from "./components/Loja";
 import { ROTAS, Roda, type Rota } from "./components/Roda";
 import { usePixelado } from "./lib/pixel";
 import { recarregar, useEstado } from "./data/store";
@@ -9,7 +10,7 @@ import { ListaPage } from "./pages/ListaPage";
 import { PerfilPage } from "./pages/PerfilPage";
 import { PersonalizacaoPage } from "./pages/PersonalizacaoPage";
 import { ResenhasPage } from "./pages/ResenhasPage";
-import { Aviso, useEscuro, useHash } from "./ui";
+import { Aviso, LOJA, useEscuro, useHash } from "./ui";
 
 export function App() {
   const e = useEstado();
@@ -17,11 +18,18 @@ export function App() {
   const rota: Rota = (ROTAS as readonly string[]).includes(hash) ? (hash as Rota) : "estante";
 
   const [adicionando, setAdicionando] = useState(false);
+  const [naLoja, setNaLoja] = useState(false);
   const fundo = usePixelado(e.fundoUrl, 200);
   const escuro = useEscuro(e.prefs.tema);
 
   useEffect(() => { void recarregar(); }, []);
   useEffect(() => { document.documentElement.dataset.theme = escuro ? "dark" : "light"; }, [escuro]);
+  useEffect(() => { document.documentElement.dataset.papel = e.prefs.lugares.papel ?? ""; }, [e.prefs.lugares.papel]);
+  useEffect(() => {
+    const abrir = () => setNaLoja(true);
+    window.addEventListener(LOJA, abrir);
+    return () => window.removeEventListener(LOJA, abrir);
+  }, []);
   useEffect(() => { window.scrollTo(0, 0); }, [rota]);
 
   useEffect(() => {
@@ -45,6 +53,7 @@ export function App() {
       </main>
       <Roda rota={rota} aoAdicionar={() => setAdicionando(true)} />
       {adicionando && <AdicionarLivro statusInicial={rota === "lista" ? "quero_ler" : "lido"} aoFechar={() => setAdicionando(false)} />}
+      {naLoja && <Loja aoFechar={() => setNaLoja(false)} />}
       <Aviso />
     </div>
   );

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { GENEROS, type Item, type Leitura, type Livro, type StatusLeitura } from "../domain/types";
+import { tracasDe } from "../domain/loja";
 import { adicionar, itensDe, removerLeitura, removerLivro, salvarLeitura, salvarLivro, useEstado } from "../data/store";
 import { corDaCapa, corPorTexto } from "../lib/color";
 import { novoId } from "../lib/id";
@@ -51,7 +52,7 @@ function EditarLeitura({ item, aoEditarLivro, aoFechar }: { item: Item; aoEditar
     if (!nova) return;
     await salvarLeitura(nova);
     if (status === "lido" && leitura.status !== "lido") festejar();
-    aviso("Alterações salvas.");
+    aviso(status === "lido" && leitura.status !== "lido" ? `Livro terminado! Você ganhou ${tracasDe(livro.paginas)} traças.` : "Alterações salvas.");
     aoFechar();
   }
 

@@ -8,6 +8,7 @@ import { novoId } from "../lib/id";
 import { PROVEDORES, buscarEmTodas, type EstadoFonte } from "../providers";
 import { capasDe } from "../providers/merge";
 import type { Edicao, Obra } from "../providers/types";
+import { tracasDe } from "../domain/loja";
 import { Janela, aviso, festejar, fmt, hoje } from "../ui";
 import { Nota } from "./Nota";
 
@@ -160,7 +161,7 @@ function Detalhes({ statusInicial, obra, edicao, aoVoltar, aoFechar }: { statusI
     };
     await adicionar(livro, leitura);
     if (status === "lido" || status === "lendo") festejar();
-    aviso(`“${livro.titulo}” entrou ${status === "quero_ler" ? "na lista Quero ler" : status === "abandonado" ? "nos abandonados" : "na estante"}.${capa || capaUrl ? "" : " Nenhuma fonte tem a capa."}`);
+    aviso(`“${livro.titulo}” entrou ${status === "quero_ler" ? "na lista Quero ler" : status === "abandonado" ? "nos abandonados" : "na estante"}.${status === "lido" ? ` Você ganhou ${tracasDe(livro.paginas)} traças.` : ""}${capa || capaUrl ? "" : " Nenhuma fonte tem a capa."}`);
     aoFechar();
   }
 

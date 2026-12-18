@@ -46,6 +46,10 @@ export function useEscuro(tema: Tema): boolean {
 export const FESTA = "estante:festa";
 export const festejar = () => window.dispatchEvent(new Event(FESTA));
 
+/** Pede para abrir a loja, de qualquer lugar da tela. */
+export const LOJA = "estante:loja";
+export const abrirLoja = () => window.dispatchEvent(new Event(LOJA));
+
 /* ---- avatar ---- */
 export function Avatar({ grande = false }: { grande?: boolean }) {
   const e = useEstado();

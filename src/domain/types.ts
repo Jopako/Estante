@@ -1,3 +1,5 @@
+import type { Arrumacao, Compra, GatoId } from "./loja";
+
 export type Fonte = "google" | "openlibrary" | "hardcover" | "brasilapi" | "manual";
 
 export type StatusLeitura = "quero_ler" | "lendo" | "lido" | "abandonado";
@@ -46,15 +48,6 @@ export interface Meta {
 
 export type Tema = "sistema" | "claro" | "escuro";
 
-/** Cores dos gatos em cima da estante. */
-export const PELAGENS = {
-  cinza: { nome: "Cinza", pelo: "#7d858c", listra: "#535a61", claro: "#dfe3e6", olho: "#e2c044" },
-  laranja: { nome: "Laranja", pelo: "#d98a45", listra: "#a95d22", claro: "#f8e6cf", olho: "#a9c65a" },
-  preto: { nome: "Preto", pelo: "#33313a", listra: "#1f1d25", claro: "#5a5763", olho: "#e8b93c" },
-  siames: { nome: "Siamês", pelo: "#dccbb2", listra: "#6f5442", claro: "#f7efe2", olho: "#6fa9d6" },
-} as const;
-export type Pelagem = keyof typeof PELAGENS;
-
 export interface Preferencias {
   nome: string;
   icone: string;
@@ -64,7 +57,11 @@ export interface Preferencias {
   escurecerFoto: number; // 0 a 85
   tema: Tema;
   gatos: boolean;
-  pelagens: [Pelagem, Pelagem];
+  /** Nomes que você deu aos gatos. */
+  nomesDosGatos: Partial<Record<GatoId, string>>;
+  /** O que foi comprado na loja e onde cada coisa está na sala. */
+  compras: Compra[];
+  lugares: Arrumacao;
 }
 
 export const PREFERENCIAS_PADRAO: Preferencias = {
@@ -76,7 +73,9 @@ export const PREFERENCIAS_PADRAO: Preferencias = {
   escurecerFoto: 35,
   tema: "sistema",
   gatos: true,
-  pelagens: ["cinza", "laranja"],
+  nomesDosGatos: {},
+  compras: [],
+  lugares: {},
 };
 
 export const META_PADRAO = 24;
