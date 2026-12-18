@@ -1,0 +1,19 @@
+# dependências e build
+node_modules
+dist
+*.tsbuildinfo
+
+# chaves
+.env
+.env.*
+!.env.example
+
+# cópias de segurança e registros
+*.zip
+*.log
+estante-backup*.json
+
+# sistema e editor
+.DS_Store
+.vscode
+.idea
