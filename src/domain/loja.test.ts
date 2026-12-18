@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { arrumar, atualizarLugares, carteira, ITENS, lugaresPara, tracasDe, type ItemId } from "./loja";
+import { ARTES } from "../lib/artes";
+import { arrumar, categoriaDe, atualizarLugares, carteira, ITENS, itensPara, LUGARES, lugaresPara, tracasDe, type ItemId, type LugarId } from "./loja";
 import type { Item, StatusLeitura } from "./types";
 
 const item = (paginas: number, status: StatusLeitura) => ({ livro: { paginas }, leitura: { status } }) as Item;
@@ -24,11 +25,34 @@ describe("lugares", () => {
     expect(b).toEqual({ "parede-dir": "quadro" });
     expect(arrumar(b, "quadro", null)).toEqual({});
   });
+  it("cada espaço só oferece o que cabe nele, e sempre há algo", () => {
+    for (const l of Object.keys(LUGARES) as LugarId[]) {
+      expect(itensPara(l).length).toBeGreaterThan(0);
+      for (const i of itensPara(l)) expect(arrumar({}, i, l)).toEqual({ [l]: i });
+    }
+  });
+  it("um item novo no mesmo lugar substitui o outro", () => {
+    expect(arrumar({ topo: "planta" }, "globo", "topo")).toEqual({ topo: "globo" });
+  });
   it("não aceita item no lugar errado", () => {
     expect(arrumar({}, "planta", "parede-esq")).toEqual({});
   });
   it("leva o laço dos gatos antigos para os novos", () => {
     expect(atualizarLugares({ "gato-sentado": "laco", topo: "planta", sumiu: "quadro" })).toEqual({ "gato-cinza": "laco", topo: "planta" });
+  });
+  it("passa o chapéu para o espaço da cabeça", () => {
+    expect(atualizarLugares({ "gato-cinza": "chapeu", "gato-tricolor": "laco" })).toEqual({ "gato-cinza-cabeca": "chapeu", "gato-tricolor": "laco" });
+  });
+  it("todo item tem categoria e, se precisar, um desenho inteiro com todas as cores", () => {
+    for (const i of Object.keys(ITENS) as ItemId[]) {
+      expect(categoriaDe(i)).toBeTruthy();
+      if (ITENS[i].tipo === "papel" || ITENS[i].tipo === "led") continue;
+      const d = ARTES[i]!;
+      for (const m of [d.mapa, d.mapa2 ?? []]) {
+        expect(new Set(m.map((l) => l.length)).size).toBeLessThanOrEqual(1);
+        for (const c of new Set(m.join(""))) if (c !== ".") expect(d.cores[c], `${i}: ${c}`).toBeTruthy();
+      }
+    }
   });
   it("todo item da loja tem onde ficar", () => {
     for (const i of Object.keys(ITENS) as ItemId[]) expect(lugaresPara(i).length).toBeGreaterThan(0);

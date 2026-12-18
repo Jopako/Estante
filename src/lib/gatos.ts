@@ -16,8 +16,10 @@ export interface DesenhoDeGato {
   quadros: Record<string, string>[];
   olhos: { x: number; y: number; palpebra: string }[];
   corOlho: string;
-  /** Canto do laço. */
-  laco: Ponto;
+  /** Centro e alto do que vai no pescoço. */
+  pescoco: Ponto;
+  /** Centro e base do que vai na cabeça. */
+  cabeca: Ponto;
 }
 
 /** Orelhas, crânio e bochechas, com o centro em x = 20. */
@@ -106,7 +108,8 @@ export const GATOS: Record<GatoId, DesenhoDeGato> = {
     ],
     olhos: [{ x: 13, y: 22, palpebra: "M" }, { x: 24, y: 22, palpebra: "M" }],
     corOlho: "#8fd3ee",
-    laco: [22, 7],
+    pescoco: [20.5, 32],
+    cabeca: [20.5, 15],
   },
   cinza: {
     w: 48, h: 62, base: 51,
@@ -117,7 +120,8 @@ export const GATOS: Record<GatoId, DesenhoDeGato> = {
     ],
     olhos: [{ x: 12, y: 15, palpebra: "D" }, { x: 25, y: 15, palpebra: "D" }],
     corOlho: "#7fb6d6",
-    laco: [13, 25],
+    pescoco: [20.5, 25],
+    cabeca: [20.5, 7],
   },
   tricolor: {
     w: 56, h: 62, base: 51,
@@ -128,6 +132,7 @@ export const GATOS: Record<GatoId, DesenhoDeGato> = {
     ],
     olhos: [{ x: 12, y: 14, palpebra: "P" }, { x: 25, y: 14, palpebra: "L" }],
     corOlho: "#c6c75a",
-    laco: [13, 25],
+    pescoco: [20.5, 25],
+    cabeca: [20.5, 7],
   },
 };

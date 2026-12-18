@@ -2,7 +2,8 @@ import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "reac
 import type { Item } from "../domain/types";
 import { coresDaLombada } from "../lib/color";
 import { Lagartixa } from "../lib/loja";
-import { ALTURA_CORNIJA, alturaLombada, dividirLinhas, ajustar, larguraLombada, naGrade, variante } from "../lib/shelf";
+import { LOJISTA, type ItemId } from "../domain/loja";
+import { ALTURA_CORNIJA, LARGURA_OBJETO, sobraNoFim, alturaLombada, dividirLinhas, ajustar, larguraLombada, naGrade, variante } from "../lib/shelf";
 
 interface Props {
   itens: Item[];
@@ -15,6 +16,10 @@ interface Props {
   fotoFundo?: boolean;
   /** Enfeites em cima do móvel. */
   emCima?: ReactNode;
+  /** Fita de LED acesa nas prateleiras. */
+  led?: ItemId;
+  /** Objeto no fim da última prateleira. Vazio, só aparece se houver espaço. */
+  noFim?: { cheio: boolean; conteudo: ReactNode };
   /** A lagartixa mora na última porta do armário. */
   aoAbrirLoja?: () => void;
   /** Mensagem sobre as prateleiras, usada quando não há livros. */
@@ -25,7 +30,7 @@ interface Props {
 
 const sobrenome = (autor: string) => autor.split(",")[0].trim().split(/\s+/).pop() ?? "";
 
-export function Estante({ itens, escala = 1, preencher = false, interativa = true, filtroGenero, fotoFundo, emCima, children, aoPassar, aoEscolher, aoAbrirLoja }: Props) {
+export function Estante({ itens, escala = 1, preencher = false, interativa = true, filtroGenero, fotoFundo, emCima, children, aoPassar, aoEscolher, aoAbrirLoja, led, noFim }: Props) {
   const movel = useRef<HTMLDivElement>(null);
   const ref = useRef<HTMLDivElement>(null);
   const [largura, setLargura] = useState(700);
@@ -47,16 +52,18 @@ export function Estante({ itens, escala = 1, preencher = false, interativa = tru
     return () => { ro.disconnect(); window.removeEventListener("resize", medir); };
   }, []);
 
+  // Em tela estreita não há lugar para objetos.
+  const guardar = !!noFim?.cheio && largura > 600;
   const { escala: k, linhas, alturaLinha } = useMemo(
-    () => (preencher ? ajustar(itens, altura, largura) : { escala, linhas: dividirLinhas(itens, largura, escala), alturaLinha: Math.round(300 * escala) }),
-    [preencher, itens, altura, largura, escala],
+    () => (preencher ? ajustar(itens, altura, largura, guardar) : { escala, linhas: dividirLinhas(itens, largura, escala), alturaLinha: Math.round(300 * escala) }),
+    [preencher, itens, altura, largura, escala, guardar],
   );
   const Tag = interativa ? "button" : "div";
 
   return (
     <div className={"movel" + (preencher ? " cheio" : "")} ref={movel}>
       {preencher && <div className="cornija">{emCima}</div>}
-      <div className={"case" + (fotoFundo ? " has-photo" : "")} ref={ref} onMouseLeave={() => aoPassar?.(null)}>
+      <div className={"case" + (fotoFundo ? " has-photo" : "") + (led ? " fita" : "")} data-led={led} ref={ref} onMouseLeave={() => aoPassar?.(null)}>
         {linhas.map((linha, n) => (
           <div key={n}>
             <div className="row" style={{ height: alturaLinha }}>
@@ -93,6 +100,7 @@ export function Estante({ itens, escala = 1, preencher = false, interativa = tru
                   </Tag>
                 );
               })}
+              {noFim && n === linhas.length - 1 && itens.length > 0 && (guardar || sobraNoFim(linhas, largura, k) >= LARGURA_OBJETO) && noFim.conteudo}
             </div>
             <div className="plank" />
           </div>
@@ -102,7 +110,7 @@ export function Estante({ itens, escala = 1, preencher = false, interativa = tru
       {preencher && (
         <div className="armario">
           <i /><i /><i />
-          <button className="lojinha" type="button" aria-label="Abrir a loja da lagartixa" onClick={aoAbrirLoja}><span className="placa">Loja</span><Lagartixa px={4} /></button>
+          <button className="lojinha" type="button" aria-label={`Abrir a loja da ${LOJISTA}`} onClick={aoAbrirLoja}><span className="placa">Loja</span><Lagartixa px={4} /></button>
         </div>
       )}
     </div>

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { GATOS_DA_CASA, ITENS, type Arrumacao, type GatoId } from "../domain/loja";
+import { GATOS_DA_CASA, type Arrumacao, type GatoId } from "../domain/loja";
 import { GATOS } from "../lib/gatos";
 import { AcessorioNoGato } from "../lib/loja";
 import { FESTA } from "../ui";
@@ -24,15 +24,16 @@ function Olho({ x, y, cor, palpebra, semicerrado }: { x: number; y: number; cor:
   );
 }
 
-function Bicho({ id, semicerrado = false, usa }: { id: GatoId; semicerrado?: boolean; usa?: Arrumacao["gato-cinza"] }) {
-  const g = GATOS[id];
+function Bicho({ id, semicerrado = false, lugares }: { id: GatoId; semicerrado?: boolean; lugares: Arrumacao }) {
+  const g = GATOS[id], pescoco = lugares[`gato-${id}`], cabeca = lugares[`gato-${id}-cabeca`];
   return (
     <svg viewBox={`0 0 ${g.w} ${g.h}`} aria-hidden="true" shapeRendering="crispEdges">
       {g.quadros.map((q, i) => (
         <g key={i} className={`quadro q${i}`}>{Object.entries(q).map(([c, d]) => <path key={c} d={d} fill={g.cores[c] ?? "var(--contorno)"} />)}</g>
       ))}
       {g.olhos.map((o) => <Olho key={o.x} x={o.x} y={o.y} cor={g.corOlho} palpebra={g.cores[o.palpebra]} semicerrado={semicerrado} />)}
-      {usa && ITENS[usa] && <AcessorioNoGato item={usa} x={g.laco[0]} y={g.laco[1]} />}
+      {pescoco && <AcessorioNoGato item={pescoco} x={g.pescoco[0]} y={g.pescoco[1]} />}
+      {cabeca && <AcessorioNoGato item={cabeca} x={g.cabeca[0]} y={g.cabeca[1]} />}
     </svg>
   );
 }
@@ -102,11 +103,11 @@ export function Gatos({ lugares, nomes }: { lugares: Arrumacao; nomes: Nomes }) 
     <div className={"gatos" + (festa ? " festa" : "") + (trocados ? " trocados" : "")} ref={ref}>
       <button type="button" className="gato siames" style={medidas("siames")} title={nomes.siames} aria-label={`Fazer carinho: ${nome("siames")}`} onClick={carinho}>
         {acordado && <span className="ronrom" aria-hidden="true">prrr…</span>}
-        <Bicho id="siames" semicerrado={!acordado && !festa} usa={lugares["gato-siames"]} />
+        <Bicho id="siames" semicerrado={!acordado && !festa} lugares={lugares} />
       </button>
       {(["cinza", "tricolor"] as const).map((id) => (
         <button key={id} type="button" className={`gato ${id}` + (saltando ? (saltando === id ? " saltando" : " passando") : "")} style={medidas(id)} title={nomes[id]} aria-label={`Chamar: ${nome(id)}`} onClick={() => trocar(id)}>
-          <Bicho id={id} usa={lugares[`gato-${id}`]} />
+          <Bicho id={id} lugares={lugares} />
         </button>
       ))}
     </div>

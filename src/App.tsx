@@ -3,6 +3,7 @@ import { AdicionarLivro } from "./components/AdicionarLivro";
 import { Loja } from "./components/Loja";
 import { ROTAS, Roda, type Rota } from "./components/Roda";
 import { usePixelado } from "./lib/pixel";
+import type { LugarId } from "./domain/loja";
 import { recarregar, useEstado } from "./data/store";
 import { EstantePage } from "./pages/EstantePage";
 import { EstatisticasPage } from "./pages/EstatisticasPage";
@@ -18,7 +19,8 @@ export function App() {
   const rota: Rota = (ROTAS as readonly string[]).includes(hash) ? (hash as Rota) : "estante";
 
   const [adicionando, setAdicionando] = useState(false);
-  const [naLoja, setNaLoja] = useState(false);
+  /** Aberta inteira ("tudo") ou só para um espaço da sala. */
+  const [naLoja, setNaLoja] = useState<LugarId | "tudo" | null>(null);
   const fundo = usePixelado(e.fundoUrl, 200);
   const escuro = useEscuro(e.prefs.tema);
 
@@ -26,7 +28,7 @@ export function App() {
   useEffect(() => { document.documentElement.dataset.theme = escuro ? "dark" : "light"; }, [escuro]);
   useEffect(() => { document.documentElement.dataset.papel = e.prefs.lugares.papel ?? ""; }, [e.prefs.lugares.papel]);
   useEffect(() => {
-    const abrir = () => setNaLoja(true);
+    const abrir = (ev: Event) => setNaLoja((ev as CustomEvent<LugarId | undefined>).detail ?? "tudo");
     window.addEventListener(LOJA, abrir);
     return () => window.removeEventListener(LOJA, abrir);
   }, []);
@@ -53,7 +55,7 @@ export function App() {
       </main>
       <Roda rota={rota} aoAdicionar={() => setAdicionando(true)} />
       {adicionando && <AdicionarLivro statusInicial={rota === "lista" ? "quero_ler" : "lido"} aoFechar={() => setAdicionando(false)} />}
-      {naLoja && <Loja aoFechar={() => setNaLoja(false)} />}
+      {naLoja && <Loja para={naLoja === "tudo" ? undefined : naLoja} aoFechar={() => setNaLoja(null)} />}
       <Aviso />
     </div>
   );

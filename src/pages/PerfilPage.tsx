@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { Cores } from "../components/Cores";
-import { apagarTudo, definirImagem, exportarBackup, importarBackup, metaDoAno, salvarLivro, salvarMeta, salvarPrefs, useEstado } from "../data/store";
+import { alternarModoTeste, apagarTudo, definirImagem, exportarBackup, importarBackup, metaDoAno, salvarLivro, salvarMeta, salvarPrefs, useEstado } from "../data/store";
 import { completarCapa } from "../lib/capas";
 import { GLYPHS, Pix } from "../lib/pixel";
 import { prepararFoto } from "../lib/image";
@@ -101,6 +101,11 @@ export function PerfilPage() {
           </div>
           <p className="note">Restaurar substitui tudo o que está aqui agora.</p>
         </div>
+        {(import.meta.env.DEV || e.prefs.modoTeste) && (
+          <div className="card"><h3>Modo de teste</h3><p className="sub">Traças infinitas para experimentar a loja. Ao desligar, o que você pegou no teste some e a sala volta a ser como era.</p>
+            <label className="liga"><input type="checkbox" checked={!!e.prefs.modoTeste} onChange={() => void alternarModoTeste()} /> Traças infinitas</label>
+          </div>
+        )}
         <div>
           {apagando ? (
             <span className="row2"><span className="warn">Apagar todos os livros, fotos e preferências?</span><button className="btn danger" type="button" onClick={async () => { await apagarTudo(); setVersao((v) => v + 1); setApagando(false); aviso("Tudo foi apagado."); }}>Apagar</button><button className="btn" type="button" onClick={() => setApagando(false)}>Cancelar</button></span>

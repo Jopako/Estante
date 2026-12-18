@@ -9,7 +9,7 @@ Funciona offline e guarda tudo no seu computador (IndexedDB).
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm test           # 40 testes (lógica, junção de fontes, repositório, estatísticas)
+npm test           # 45 testes (lógica, junção de fontes, repositório, estatísticas)
 npm run build      # typecheck + build em dist/
 ```
 
@@ -32,15 +32,18 @@ do mouse sobre ela ou as setas do teclado. O `+` do meio adiciona um livro. O Pe
 | Resenhas | Notas e textos, por data ou por nota |
 | Números | Estatísticas do ano e meta |
 | Decorar | Tema, gatos, fundo e madeira |
-| Loja da lagartixa | Na última porta do armário ou no saldo de traças, no alto |
+| Loja da Sherex | Na última porta do armário ou no saldo de traças, no alto |
 
 ## Loja
 
 A moeda são as traças: cada leitura terminada rende 1 a cada 5 páginas (reler conta de novo). O ganho é recalculado
 a partir dos livros; só as compras e o lugar de cada coisa são guardados, e vão junto no backup.
 
-Para vender algo novo, some uma entrada em `ITENS` (`src/domain/loja.ts`) e o desenho em `ARTES` (`src/lib/loja.tsx`).
-Papel de parede precisa também das cores em `src/styles.css` (`:root[data-papel="..."]`). Os espaços da sala estão em `LUGARES`.
+Para vender algo novo, some uma entrada em `ITENS` (`src/domain/loja.ts`) e o desenho em `ARTES` (`src/lib/artes.ts`).
+Papel de parede e fita de LED não têm desenho: ganham as cores em `src/styles.css` (`[data-papel="..."]` e `[data-led="..."]`).
+Os espaços da sala estão em `LUGARES`, e as categorias da loja em `CATEGORIAS`.
+
+Rodando com `npm run dev`, o Perfil tem um **modo de teste** com traças infinitas. Ao desligar, o que foi pego no teste some.
 
 ## Decisões
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Item } from "../domain/types";
-import { alturaLombada, ALTURA_ARMARIO, ALTURA_PRANCHA, dividirLinhas, ajustar, larguraLombada, ordenarParaEstante } from "./shelf";
+import { LARGURA_OBJETO, sobraNoFim, alturaLombada, ALTURA_ARMARIO, ALTURA_PRANCHA, dividirLinhas, ajustar, larguraLombada, ordenarParaEstante } from "./shelf";
 
 const it_ = (paginas: number, status: "lido" | "lendo" = "lido", fim = "2026-01-01"): Item => ({
   livro: { id: String(paginas), titulo: "t", autor: "a", paginas, generos: [], corLombada: "#000000", fonte: "manual", criadoEm: paginas, atualizadoEm: 0 },
@@ -29,6 +29,13 @@ describe("estante que cresce", () => {
     expect(n.map((l) => l.length)).toEqual([...n.map((l) => l.length)].sort((a, b) => a - b));
     expect(n[1].length).toBeGreaterThan(1);
     expect(n.map((l) => l.flat().length)).toEqual([5, 30, 60, 200]);
+  });
+  it("guarda lugar para um objeto ao lado dos livros", () => {
+    for (let q = 0; q < 60; q++) {
+      const m = ajustar(livros(q), 900, 1200, true);
+      expect(sobraNoFim(m.linhas, 1200, m.escala)).toBeGreaterThanOrEqual(LARGURA_OBJETO);
+      expect(m.linhas.flat()).toHaveLength(q);
+    }
   });
   it("diminui os livros para caber na janela antes de passar a rolar", () => {
     const m = ajustar(livros(60), 900, 1200);

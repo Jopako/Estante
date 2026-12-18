@@ -41,20 +41,31 @@ export const ALTURA_ARMARIO = 132;
 /** Altura reservada a cada prateleira, sem a prancha, para livros na escala dada. */
 const alturaDaLinha = (escala: number) => naGrade(300 * escala);
 
+/** Largura que um objeto ocupa ao lado dos livros. */
+export const LARGURA_OBJETO = 132;
+/** Espaço que sobra no fim da última prateleira. */
+export const sobraNoFim = (linhas: Item[][], largura: number, escala: number) =>
+  largura - linhas[linhas.length - 1].reduce((s, i) => s + larguraNaLinha(i, escala), 0);
+
 /**
  * A estante cresce com os livros: usa só as prateleiras de que precisa, começando por uma.
  * Os livros ficam no maior tamanho em que tudo cabe na janela. Se nem no menor couber,
- * para de encolher e a página rola.
+ * para de encolher e a página rola. Com `objeto`, guarda lugar para ele no fim da última prateleira.
  */
-export function ajustar(itens: Item[], altura: number, largura: number): { escala: number; linhas: Item[][]; alturaLinha: number } {
+export function ajustar(itens: Item[], altura: number, largura: number, objeto = false): { escala: number; linhas: Item[][]; alturaLinha: number } {
+  const dividir = (escala: number) => {
+    const linhas = dividirLinhas(itens, largura, escala);
+    if (objeto && sobraNoFim(linhas, largura, escala) < LARGURA_OBJETO) linhas.push([]);
+    return linhas;
+  };
   const maior = largura < 600 ? 0.85 : 1.05;
   for (let escala = maior; escala >= 0.7; escala -= 0.05) {
-    const linhas = dividirLinhas(itens, largura, escala);
+    const linhas = dividir(escala);
     const alturaLinha = alturaDaLinha(escala);
     if (linhas.length * (alturaLinha + ALTURA_PRANCHA) + ALTURA_ARMARIO <= altura) return { escala, linhas, alturaLinha };
   }
   const escala = 0.85;
-  return { escala, linhas: dividirLinhas(itens, largura, escala), alturaLinha: alturaDaLinha(escala) };
+  return { escala, linhas: dividir(escala), alturaLinha: alturaDaLinha(escala) };
 }
 
 /** Número fixo por livro, para sortear detalhes que não mudam a cada visita. */

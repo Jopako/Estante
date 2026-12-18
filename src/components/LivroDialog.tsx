@@ -138,7 +138,7 @@ function EditarLeitura({ item, aoEditarLivro, aoFechar }: { item: Item; aoEditar
       {status !== "quero_ler" && <div className="field"><label htmlFor="d-res">Resenha</label><textarea id="d-res" rows={5} value={resenha} onChange={(ev) => setResenha(ev.target.value)} /></div>}
       {outras.length > 0 && (
         <div className="field"><span className="lb">Outras leituras</span>
-          <ul className="outras">{outras.map(({ leitura: l }) => <li key={l.id}>{SITUACAO[l.status]}{l.dataFim ? ` em ${dataCurta(l.dataFim)}` : l.dataInicio ? ` desde ${dataCurta(l.dataInicio)}` : ""}{l.nota ? `, nota ${l.nota}` : ""}</li>)}</ul>
+          <ul className="outras">{outras.map(({ leitura: l }) => <li key={l.id}>{SITUACAO[l.status]}{l.dataFim ? ` em ${dataCurta(l.dataFim)}` : l.dataInicio ? ` desde ${dataCurta(l.dataInicio)}` : ""}{l.nota ? `, nota ${String(l.nota).replace(".", ",")}` : ""}</li>)}</ul>
         </div>
       )}
       {erro && <p className="erro" role="alert">{erro}</p>}

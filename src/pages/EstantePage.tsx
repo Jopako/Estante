@@ -7,6 +7,7 @@ import { Lugar } from "../components/Loja";
 import { Topo } from "../components/Topo";
 import { itensDe, metaDoAno, useEstado } from "../data/store";
 import { PREFERENCIAS_PADRAO, type Item } from "../domain/types";
+import { Enfeite } from "../lib/loja";
 import { Pix } from "../lib/pixel";
 import { ordenarParaEstante } from "../lib/shelf";
 import { anosComLeitura, noAno } from "../lib/stats";
@@ -45,12 +46,13 @@ export function EstantePage({ aoAdicionar }: { aoAdicionar: () => void }) {
     return () => window.removeEventListener("scroll", some);
   }, []);
 
+  const { lugares } = e.prefs;
   const nome = e.prefs.nome === PREFERENCIAS_PADRAO.nome ? "" : e.prefs.nome;
   // O gênero filtrado pode sumir quando o livro é editado ou removido.
   const ativo = genero && generos.includes(genero) ? genero : null;
 
   return (
-    <section className={"sala" + (e.prefs.gatos ? " com-gatos" : "")}>
+    <section className={"sala" + (e.prefs.gatos ? " com-gatos" : "") + (lugares.teto ? " com-teto" : "")}>
       <Topo titulo={nome ? `Estante ${ano} de ${nome}` : `Estante ${ano}`} sub={`${lidos} de ${metaDoAno(e, ano)} lidos${lendo ? `, ${lendo} em andamento` : ""}`}>
         {anos.length > 1 && (
           <select className="yearsel" aria-label="Ano da estante" value={ano} onChange={(ev) => { setAno(Number(ev.target.value)); setGenero(null); }}>
@@ -73,17 +75,22 @@ export function EstantePage({ aoAdicionar }: { aoAdicionar: () => void }) {
         )}
       </Topo>
 
-      <Lugar id="parede-esq" aoAbrir={abrirLoja} />
-      <Lugar id="parede-dir" aoAbrir={abrirLoja} />
+      {(["parede-esq", "parede-esq-2", "parede-dir", "parede-dir-2", "teto"] as const).map((id) => <Lugar key={id} id={id} />)}
       <Estante
         preencher
         itens={doAno}
         filtroGenero={ativo}
         fotoFundo={!!e.fundoUrl}
-        aoAbrirLoja={abrirLoja}
+        led={lugares.led}
+        noFim={{ cheio: !!lugares.prateleira, conteudo: <Lugar id="prateleira" /> }}
+        aoAbrirLoja={() => abrirLoja()}
         emCima={<>
-          {e.prefs.gatos && <Gatos lugares={e.prefs.lugares} nomes={e.prefs.nomesDosGatos} />}
-          <Lugar id="topo" aoAbrir={abrirLoja} />
+          {e.prefs.gatos && <Gatos lugares={lugares} nomes={e.prefs.nomesDosGatos} />}
+          <Lugar id="topo-esq" />
+          <Lugar id="topo" />
+          {lugares.enfeite && <Enfeite item={lugares.enfeite} />}
+          <Lugar id="enfeite" />
+          <Lugar id="led" />
         </>}
         aoPassar={(item, el) => setPassando(item && el ? { item, el } : null)}
         aoEscolher={(i) => { setPassando(null); setAberto(i.leitura.id); }}

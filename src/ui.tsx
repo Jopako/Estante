@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { glyph, Pix } from "./lib/pixel";
 import { useEstado } from "./data/store";
+import type { LugarId } from "./domain/loja";
 import type { Tema } from "./domain/types";
 
 /* ---- aviso rápido ---- */
@@ -46,9 +47,9 @@ export function useEscuro(tema: Tema): boolean {
 export const FESTA = "estante:festa";
 export const festejar = () => window.dispatchEvent(new Event(FESTA));
 
-/** Pede para abrir a loja, de qualquer lugar da tela. */
+/** Pede para abrir a loja, de qualquer lugar da tela. Com `lugar`, ela mostra só o que cabe ali. */
 export const LOJA = "estante:loja";
-export const abrirLoja = () => window.dispatchEvent(new Event(LOJA));
+export const abrirLoja = (lugar?: LugarId) => window.dispatchEvent(new CustomEvent(LOJA, { detail: lugar }));
 
 /* ---- avatar ---- */
 export function Avatar({ grande = false }: { grande?: boolean }) {

@@ -35,7 +35,7 @@ export interface Leitura {
   dataInicio?: string; // YYYY-MM-DD
   dataFim?: string; // YYYY-MM-DD
   paginaAtual?: number;
-  nota?: number; // 1 a 5
+  nota?: number; // 0,5 a 5, de meia em meia
   resenha?: string;
   criadoEm: number;
   atualizadoEm: number;
@@ -61,6 +61,8 @@ export interface Preferencias {
   nomesDosGatos: Partial<Record<GatoId, string>>;
   /** O que foi comprado na loja e onde cada coisa está na sala. */
   compras: Compra[];
+  /** Traças infinitas, para testar a loja. Guarda como a sala estava antes. */
+  modoTeste: { lugares: Arrumacao } | null;
   lugares: Arrumacao;
 }
 
@@ -75,6 +77,7 @@ export const PREFERENCIAS_PADRAO: Preferencias = {
   gatos: true,
   nomesDosGatos: {},
   compras: [],
+  modoTeste: null,
   lugares: {},
 };
 

@@ -128,13 +128,23 @@ function naFila<T>(f: () => Promise<T>): Promise<T> {
   filaDaLoja = r.catch(() => undefined);
   return r;
 }
-/** Compra e já põe no primeiro lugar livre. Devolve falso se não houver saldo ou se já for seu. */
-export const comprar = (item: ItemId): Promise<boolean> =>
+/** Saldo para gastar: infinito no modo de teste. */
+export const saldoDe = (e: Estado) => (e.prefs.modoTeste ? Infinity : carteira(itensDe(e), e.prefs.compras).saldo);
+
+/** Liga e desliga as traças infinitas. Ao desligar, o que foi pego no teste some e a sala volta a ser como era. */
+export const alternarModoTeste = (): Promise<void> =>
   naFila(async () => {
-    const { compras, lugares } = estado.prefs;
-    if (compras.some((c) => c.item === item) || carteira(itensDe(estado), compras).saldo < ITENS[item].preco) return false;
-    const livre = lugaresPara(item).find((l) => !lugares[l]) ?? null;
-    await salvarPrefs({ compras: [...compras, { item, preco: ITENS[item].preco, em: Date.now() }], lugares: arrumar(lugares, item, livre) });
+    const { modoTeste, compras, lugares } = estado.prefs;
+    await salvarPrefs(modoTeste ? { modoTeste: null, compras: compras.filter((c) => !c.teste), lugares: modoTeste.lugares } : { modoTeste: { lugares } });
+  });
+
+/** Compra e já põe no lugar pedido ou no primeiro livre. Devolve falso se não houver saldo ou se já for seu. */
+export const comprar = (item: ItemId, lugar?: LugarId): Promise<boolean> =>
+  naFila(async () => {
+    const { compras, lugares, modoTeste } = estado.prefs;
+    if (compras.some((c) => c.item === item) || saldoDe(estado) < ITENS[item].preco) return false;
+    const livre = lugar ?? lugaresPara(item).find((l) => !lugares[l]) ?? null;
+    await salvarPrefs({ compras: [...compras, modoTeste ? { item, preco: 0, em: Date.now(), teste: true } : { item, preco: ITENS[item].preco, em: Date.now() }], lugares: arrumar(lugares, item, livre) });
     return true;
   });
 export const arrumarItem = (item: ItemId, lugar: LugarId | null): Promise<void> =>
