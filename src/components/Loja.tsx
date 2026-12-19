@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { arrumarItem, comprar, itensDe, saldoDe, useEstado } from "../data/store";
+import { arrumarItem, comprar, itensDe, salaAtual, saldoDe, useEstado } from "../data/store";
 import { CATEGORIAS, carteira, categoriaDe, GATOS_DA_CASA, ITENS, itensPara, lugaresPara, LOJISTA, LUGARES, ondeEsta, PAGINAS_POR_TRACA, type GatoId, type ItemId, type LugarId, type Categoria } from "../domain/loja";
 import { Amostra, ArteDoItem, Lagartixa, Traca } from "../lib/loja";
 import { abrirLoja, festejar, fmt, Janela } from "../ui";
@@ -20,7 +20,9 @@ function nomeDoLugar(l: LugarId, nomes: Partial<Record<GatoId, string>>) {
  */
 export function Loja({ para, aoFechar }: { para?: LugarId; aoFechar: () => void }) {
   const e = useEstado();
-  const { compras, lugares, nomesDosGatos, modoTeste } = e.prefs;
+  const { compras, nomesDosGatos, modoTeste } = e.prefs;
+  const { lugares } = salaAtual(e);
+  const passado = e.ano < new Date().getFullYear();
   const { ganhas, gastas } = carteira(itensDe(e), compras);
   const saldo = saldoDe(e);
   const [lugar, setLugar] = useState(para);
@@ -91,6 +93,7 @@ export function Loja({ para, aoFechar }: { para?: LugarId; aoFechar: () => void 
         <p className="fala" role="status">{fala}</p>
         <div className="balcao-saldo"><span>Suas traças</span><Tracas n={saldo} /></div>
       </div>
+      {passado && <p className="note passado">Você está na sala de {e.ano}. O que puser ou tirar aqui muda só a decoração desse ano.</p>}
       {lugar ? (
         <div className="filtro-lugar">
           <span><strong>{nomeDoLugar(lugar, nomesDosGatos)}</strong> {aqui && ITENS[aqui] ? `com ${ITENS[aqui].nome}` : "vazio"}</span>
@@ -123,7 +126,7 @@ const FAIXAS = ["enfeite", "led"];
 
 /** Um espaço da sala: vazio (só o contorno) ou com o que foi comprado. Clicar mostra o que cabe ali. */
 export function Lugar({ id }: { id: Exclude<LugarId, "papel" | `gato-${string}`> }) {
-  const item = useEstado().prefs.lugares[id];
+  const item = salaAtual(useEstado()).lugares[id];
   const { nome, tipo } = LUGARES[id];
   return (
     <button type="button" className={`lugar ${tipo} ${id}${item ? "" : " vago"}`} title={item ? ITENS[item].nome : `${nome}: vazio`} aria-label={item ? `${nome}: ${ITENS[item].nome}. Mudar` : `${nome}: vazio. Ver o que cabe aqui`} onClick={() => abrirLoja(id)}>

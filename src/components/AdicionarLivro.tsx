@@ -27,7 +27,7 @@ function Miniatura({ url }: { url?: string }) {
   </span>;
 }
 
-export function AdicionarLivro({ aoFechar, statusInicial = "lido" }: { aoFechar: () => void; statusInicial?: StatusLeitura }) {
+export function AdicionarLivro({ ano, aoFechar, statusInicial = "lido" }: { ano: number; aoFechar: () => void; statusInicial?: StatusLeitura }) {
   const [etapa, setEtapa] = useState<Etapa>("busca");
   const [q, setQ] = useState("");
   const [ativos, setAtivos] = useState<Record<string, boolean>>(() => Object.fromEntries(PROVEDORES.map((p) => [p.id, p.disponivel()])));
@@ -114,17 +114,18 @@ export function AdicionarLivro({ aoFechar, statusInicial = "lido" }: { aoFechar:
     );
   }
 
-  return <Detalhes statusInicial={statusInicial} obra={manual ? null : obra} edicao={manual ? null : edicao} aoVoltar={() => setEtapa(manual ? "busca" : "edicao")} aoFechar={aoFechar} />;
+  return <Detalhes ano={ano} statusInicial={statusInicial} obra={manual ? null : obra} edicao={manual ? null : edicao} aoVoltar={() => setEtapa(manual ? "busca" : "edicao")} aoFechar={aoFechar} />;
 }
 
-function Detalhes({ statusInicial, obra, edicao, aoVoltar, aoFechar }: { statusInicial: StatusLeitura; obra: Obra | null; edicao: Edicao | null; aoVoltar: () => void; aoFechar: () => void }) {
+function Detalhes({ ano, statusInicial, obra, edicao, aoVoltar, aoFechar }: { ano: number; statusInicial: StatusLeitura; obra: Obra | null; edicao: Edicao | null; aoVoltar: () => void; aoFechar: () => void }) {
   const manual = !obra;
   const [titulo, setTitulo] = useState(obra?.titulo ?? "");
   const [autor, setAutor] = useState(obra?.autor ?? "");
   const [paginas, setPaginas] = useState(String(edicao?.paginas ?? ""));
   const [genero, setGenero] = useState<string>(obra ? mapearGenero(obra.categorias) : "Ficção");
   const [status, setStatus] = useState<StatusLeitura>(statusInicial);
-  const [fim, setFim] = useState(hoje());
+  // Na estante de outro ano, a data já começa nele, para o livro cair ali.
+  const [fim, setFim] = useState(hoje().startsWith(String(ano)) ? hoje() : `${ano}-12-31`);
   const [pagina, setPagina] = useState("0");
   const [nota, setNota] = useState(0);
   const [capaArquivo, setCapaArquivo] = useState<File | null>(null);

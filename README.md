@@ -9,7 +9,7 @@ Funciona offline e guarda tudo no seu computador (IndexedDB).
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm test           # 48 testes (lógica, junção de fontes, repositório, estatísticas)
+npm test           # 53 testes (lógica, junção de fontes, repositório, estatísticas)
 npm run build      # typecheck + build em dist/
 ```
 
@@ -44,6 +44,11 @@ Papel de parede e fita de LED não têm desenho: ganham as cores em `src/styles.
 Os espaços da sala estão em `LUGARES`, e as categorias da loja em `CATEGORIAS`.
 
 Rodando com `npm run dev`, o Perfil tem um **modo de teste** com traças infinitas. Ao desligar, o que foi pego no teste some.
+
+## Anos
+
+As setas ao lado do título trocam o ano da estante. Cada ano guarda a própria decoração (`src/domain/sala.ts`): quando o
+ano vira, a sala é guardada, com os itens e as cores, e o ano novo começa igual. A foto de fundo e os gatos são os mesmos em todos.
 
 ## Decisões
 

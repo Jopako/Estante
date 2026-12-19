@@ -1,4 +1,5 @@
 import type { Arrumacao, Compra, GatoId } from "./loja";
+import type { Sala } from "./sala";
 
 export type Fonte = "google" | "openlibrary" | "hardcover" | "brasilapi" | "manual";
 
@@ -62,8 +63,11 @@ export interface Preferencias {
   /** O que foi comprado na loja e onde cada coisa está na sala. */
   compras: Compra[];
   /** Traças infinitas, para testar a loja. Guarda como a sala estava antes. */
-  modoTeste: { lugares: Arrumacao } | null;
+  modoTeste: { lugares: Arrumacao; salas?: Record<number, Sala> } | null;
   lugares: Arrumacao;
+  /** Ano a que `lugares` pertence, e como ficou a sala de cada ano que passou. Ver sala.ts. */
+  anoDaSala: number | null;
+  salas: Record<number, Sala>;
 }
 
 export const PREFERENCIAS_PADRAO: Preferencias = {
@@ -79,6 +83,8 @@ export const PREFERENCIAS_PADRAO: Preferencias = {
   compras: [],
   modoTeste: null,
   lugares: {},
+  anoDaSala: null,
+  salas: {},
 };
 
 export const META_PADRAO = 24;

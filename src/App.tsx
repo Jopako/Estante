@@ -4,7 +4,7 @@ import { Loja } from "./components/Loja";
 import { ROTAS, Roda, type Rota } from "./components/Roda";
 import { usePixelado } from "./lib/pixel";
 import type { LugarId } from "./domain/loja";
-import { recarregar, useEstado } from "./data/store";
+import { mudarAno, recarregar, salaAtual, useEstado } from "./data/store";
 import { EstantePage } from "./pages/EstantePage";
 import { EstatisticasPage } from "./pages/EstatisticasPage";
 import { ListaPage } from "./pages/ListaPage";
@@ -22,11 +22,14 @@ export function App() {
   /** Aberta inteira ("tudo") ou só para um espaço da sala. */
   const [naLoja, setNaLoja] = useState<LugarId | "tudo" | null>(null);
   const fundo = usePixelado(e.fundoUrl, 200);
+  const sala = salaAtual(e);
   const escuro = useEscuro(e.prefs.tema);
 
   useEffect(() => { void recarregar(); }, []);
   useEffect(() => { document.documentElement.dataset.theme = escuro ? "dark" : "light"; }, [escuro]);
-  useEffect(() => { document.documentElement.dataset.papel = e.prefs.lugares.papel ?? ""; }, [e.prefs.lugares.papel]);
+  useEffect(() => { document.documentElement.dataset.papel = sala.lugares.papel ?? ""; }, [sala.lugares.papel]);
+  // Só a estante viaja no tempo: nas outras telas valem a sala e o ano de agora.
+  useEffect(() => { if (rota !== "estante") mudarAno(new Date().getFullYear()); }, [rota]);
   useEffect(() => {
     const abrir = (ev: Event) => setNaLoja((ev as CustomEvent<LugarId | undefined>).detail ?? "tudo");
     window.addEventListener(LOJA, abrir);
@@ -36,11 +39,11 @@ export function App() {
 
   useEffect(() => {
     const r = document.documentElement.style;
-    r.setProperty("--back", e.prefs.corFundo);
-    r.setProperty("--wood", e.prefs.corMadeira);
+    r.setProperty("--back", sala.corFundo);
+    r.setProperty("--wood", sala.corMadeira);
     r.setProperty("--bgimg", fundo ? `url(${fundo})` : "none");
     r.setProperty("--shade", String(e.prefs.escurecerFoto / 100));
-  }, [e.prefs, fundo]);
+  }, [e.prefs, sala.corFundo, sala.corMadeira, fundo]);
 
   if (!e.carregado) return null;
   return (
@@ -54,7 +57,7 @@ export function App() {
         {rota === "perfil" && <PerfilPage />}
       </main>
       <Roda rota={rota} aoAdicionar={() => setAdicionando(true)} />
-      {adicionando && <AdicionarLivro statusInicial={rota === "lista" ? "quero_ler" : "lido"} aoFechar={() => setAdicionando(false)} />}
+      {adicionando && <AdicionarLivro ano={e.ano} statusInicial={rota === "lista" ? "quero_ler" : "lido"} aoFechar={() => setAdicionando(false)} />}
       {naLoja && <Loja para={naLoja === "tudo" ? undefined : naLoja} aoFechar={() => setNaLoja(null)} />}
       <Aviso />
     </div>

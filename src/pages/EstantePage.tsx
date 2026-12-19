@@ -5,8 +5,8 @@ import { Gatos } from "../components/Gatos";
 import { LivroDialog } from "../components/LivroDialog";
 import { Lugar } from "../components/Loja";
 import { Topo } from "../components/Topo";
-import { itensDe, metaDoAno, useEstado } from "../data/store";
-import { PREFERENCIAS_PADRAO, type Item } from "../domain/types";
+import { itensDe, salaAtual, useEstado } from "../data/store";
+import { META_PADRAO, PREFERENCIAS_PADRAO, type Item } from "../domain/types";
 import { Enfeite } from "../lib/loja";
 import { Pix } from "../lib/pixel";
 import { ordenarParaEstante } from "../lib/shelf";
@@ -18,7 +18,7 @@ export function EstantePage({ aoAdicionar }: { aoAdicionar: () => void }) {
   const todos = useMemo(() => itensDe(e), [e]);
   const anos = useMemo(() => anosComLeitura(todos), [todos]);
   const anoAtual = new Date().getFullYear();
-  const [ano, setAno] = useState(anoAtual);
+  const { ano } = e;
   const [genero, setGenero] = useState<string | null>(null);
   const [filtro, setFiltro] = useState(false);
   const [passando, setPassando] = useState<{ item: Item; el: HTMLElement } | null>(null);
@@ -30,6 +30,8 @@ export function EstantePage({ aoAdicionar }: { aoAdicionar: () => void }) {
   const lidos = doAno.filter((i) => i.leitura.status === "lido").length;
   const lendo = doAno.length - lidos;
   const abertoAtual = aberto ? todos.find((i) => i.leitura.id === aberto) : undefined;
+
+  useEffect(() => { setGenero(null); setFiltro(false); setPassando(null); window.scrollTo(0, 0); }, [ano]);
 
   useEffect(() => {
     if (!filtro) return;
@@ -46,19 +48,15 @@ export function EstantePage({ aoAdicionar }: { aoAdicionar: () => void }) {
     return () => window.removeEventListener("scroll", some);
   }, []);
 
-  const { lugares } = e.prefs;
+  const { lugares } = salaAtual(e);
+  const meta = e.metas.find((m) => m.ano === ano)?.quantidade ?? (ano === anoAtual ? META_PADRAO : undefined);
   const nome = e.prefs.nome === PREFERENCIAS_PADRAO.nome ? "" : e.prefs.nome;
   // O gênero filtrado pode sumir quando o livro é editado ou removido.
   const ativo = genero && generos.includes(genero) ? genero : null;
 
   return (
     <section className={"sala" + (e.prefs.gatos ? " com-gatos" : "") + (lugares.teto ? " com-teto" : "")}>
-      <Topo titulo={nome ? `Estante ${ano} de ${nome}` : `Estante ${ano}`} sub={`${lidos} de ${metaDoAno(e, ano)} lidos${lendo ? `, ${lendo} em andamento` : ""}`}>
-        {anos.length > 1 && (
-          <select className="yearsel" aria-label="Ano da estante" value={ano} onChange={(ev) => { setAno(Number(ev.target.value)); setGenero(null); }}>
-            {anos.map((a) => <option key={a}>{a}</option>)}
-          </select>
-        )}
+      <Topo titulo={nome ? `Estante ${ano} de ${nome}` : `Estante ${ano}`} anos={{ ano, de: Math.min(...anos) - 1, ate: Math.max(...anos) }} sub={`${meta ? `${lidos} de ${meta} lidos` : `${lidos} ${lidos === 1 ? "lido" : "lidos"}`}${lendo ? `, ${lendo} em andamento` : ""}`}>
         {generos.length > 1 && (
           <div className="fwrap" ref={painel}>
             <button className={"btn ghost" + (ativo ? " on" : "")} type="button" aria-expanded={filtro} onClick={() => setFiltro(!filtro)}>
@@ -98,7 +96,7 @@ export function EstantePage({ aoAdicionar }: { aoAdicionar: () => void }) {
         {!doAno.length && (
           <>
             <h2>Nenhum livro em {ano}</h2>
-            <p>Busque pelo título ou pelo ISBN e o livro aparece aqui.</p>
+            <p>{ano < anoAtual ? `Lembra do que leu nesse ano? Adicione, e a data de término já vem em ${ano}.` : "Busque pelo título ou pelo ISBN e o livro aparece aqui."}</p>
             <button className="btn primary" type="button" onClick={aoAdicionar}>Adicionar livro</button>
           </>
         )}
