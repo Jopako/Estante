@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ARTES } from "../lib/artes";
-import { arrumar, categoriaDe, atualizarLugares, carteira, ITENS, itensPara, LUGARES, lugaresPara, tracasDe, type ItemId, type LugarId } from "./loja";
+import { arrumar, categoriaDe, atualizarLugares, carteira, CATEGORIAS, ITENS, itensPara, LUGARES, lugaresPara, tracasDe, type Categoria, type ItemId, type LugarId } from "./loja";
 import type { Item, StatusLeitura } from "./types";
 
 const item = (paginas: number, status: StatusLeitura) => ({ livro: { paginas }, leitura: { status } }) as Item;
@@ -11,10 +11,25 @@ describe("traças", () => {
   });
   it("só conta leituras terminadas e desconta o preço pago", () => {
     const itens = [item(300, "lido"), item(300, "lido"), item(500, "lendo"), item(500, "abandonado"), item(500, "quero_ler")];
-    expect(carteira(itens, [{ item: "planta", preco: 35, em: 1 }])).toEqual({ ganhas: 120, gastas: 35, saldo: 85 });
+    expect(carteira(itens, [{ item: "planta", preco: 5, em: 1 }])).toEqual({ ganhas: 120, gastas: 5, saldo: 115 });
   });
   it("não mostra saldo negativo se um livro for removido depois da compra", () => {
     expect(carteira([], [{ item: "planta", preco: 40, em: 1 }]).saldo).toBe(0);
+  });
+});
+
+describe("preços", () => {
+  it("um livro de 50 páginas já compra algo em qualquer categoria", () => {
+    for (const c of Object.keys(CATEGORIAS) as Categoria[]) {
+      const precos = (Object.keys(ITENS) as ItemId[]).filter((i) => categoriaDe(i) === c).map((i) => ITENS[i].preco);
+      expect(Math.min(...precos), c).toBeLessThanOrEqual(tracasDe(50));
+    }
+  });
+  it("dois livros de 300 páginas compram qualquer item", () => {
+    expect(Math.max(...(Object.keys(ITENS) as ItemId[]).map((i) => ITENS[i].preco))).toBeLessThanOrEqual(2 * tracasDe(300));
+  });
+  it("devolve a diferença de quem comprou mais caro", () => {
+    expect(carteira([item(500, "lido")], [{ item: "vela", preco: 35, em: 1 }]).gastas).toBe(ITENS.vela.preco);
   });
 });
 

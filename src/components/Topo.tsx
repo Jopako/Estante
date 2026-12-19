@@ -17,7 +17,7 @@ export function Topo({ titulo, sub, children }: { titulo: string; sub?: ReactNod
       <div className="topo-tit"><h1>{titulo}</h1>{sub && <p>{sub}</p>}</div>
       <div className="tools">
         {children}
-        <button className="btn ghost" type="button" title={`Loja da ${LOJISTA}`} aria-label={`Loja da ${LOJISTA}: você tem ${e.prefs.modoTeste ? "infinitas" : saldo} traças`} onClick={() => abrirLoja()}><Tracas n={saldo} /></button>
+        <button className="btn ghost" type="button" title={`Loja do ${LOJISTA}`} aria-label={`Loja do ${LOJISTA}: você tem ${e.prefs.modoTeste ? "infinitas" : saldo} traças`} onClick={() => abrirLoja()}><Tracas n={saldo} /></button>
         <button className="btn ghost so-icone" type="button" aria-label={rotulo} title={rotulo} onClick={() => salvarPrefs({ tema: escuro ? "claro" : "escuro" })}>
           <Pix nome="luz" />
         </button>

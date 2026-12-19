@@ -110,7 +110,7 @@ export function Estante({ itens, escala = 1, preencher = false, interativa = tru
       {preencher && (
         <div className="armario">
           <i /><i /><i />
-          <button className="lojinha" type="button" aria-label={`Abrir a loja da ${LOJISTA}`} onClick={aoAbrirLoja}><span className="placa">Loja</span><Lagartixa px={4} /></button>
+          <button className="lojinha" type="button" aria-label={`Abrir a loja do ${LOJISTA}`} onClick={aoAbrirLoja}><span className="placa">Loja</span><Lagartixa px={4} /></button>
         </div>
       )}
     </div>

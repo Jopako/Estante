@@ -9,7 +9,7 @@ Funciona offline e guarda tudo no seu computador (IndexedDB).
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm test           # 45 testes (lógica, junção de fontes, repositório, estatísticas)
+npm test           # 48 testes (lógica, junção de fontes, repositório, estatísticas)
 npm run build      # typecheck + build em dist/
 ```
 
@@ -32,7 +32,7 @@ do mouse sobre ela ou as setas do teclado. O `+` do meio adiciona um livro. O Pe
 | Resenhas | Notas e textos, por data ou por nota |
 | Números | Estatísticas do ano e meta |
 | Decorar | Tema, gatos, fundo e madeira |
-| Loja da Sherex | Na última porta do armário ou no saldo de traças, no alto |
+| Loja do Sherex | Na última porta do armário ou no saldo de traças, no alto |
 
 ## Loja
 

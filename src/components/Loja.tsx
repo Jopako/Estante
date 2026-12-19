@@ -85,7 +85,7 @@ export function Loja({ para, aoFechar }: { para?: LugarId; aoFechar: () => void 
   }
 
   return (
-    <Janela titulo={`Loja da ${LOJISTA}`} aoFechar={aoFechar} rodape={<span className="note-loja">Cada livro terminado rende 1 traça a cada {PAGINAS_POR_TRACA} páginas. Você já ganhou {fmt(ganhas)} e gastou {fmt(gastas)}.</span>}>
+    <Janela titulo={`Loja do ${LOJISTA}`} aoFechar={aoFechar} rodape={<span className="note-loja">Cada livro terminado rende 1 traça a cada {PAGINAS_POR_TRACA} páginas. Você já ganhou {fmt(ganhas)} e gastou {fmt(gastas)}.</span>}>
       <div className="balcao">
         <div className="balcao-cena"><Lagartixa px={4} /></div>
         <p className="fala" role="status">{fala}</p>
