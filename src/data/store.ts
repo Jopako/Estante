@@ -3,7 +3,7 @@ import { repo } from "./index";
 import type { Backup, ImagemChave } from "./repo";
 import { arrumar, atualizarLugares, carteira, ITENS, lugaresPara, type ItemId, type LugarId } from "../domain/loja";
 import { atualizarSalas, comLugares, encerrarTeste, salaDo, virarAno, type Sala } from "../domain/sala";
-import { META_PADRAO, PREFERENCIAS_PADRAO, type Item, type Leitura, type Livro, type Meta, type Preferencias } from "../domain/types";
+import { PREFERENCIAS_PADRAO, type Item, type Leitura, type Livro, type Meta, type Preferencias } from "../domain/types";
 
 
 export interface Estado {
@@ -104,8 +104,9 @@ export function mudarAno(ano: number) {
 /** A sala do ano que está na tela. */
 export const salaAtual = (e: Estado): Sala => salaDo(e.prefs, e.ano);
 
-export function metaDoAno(e: Estado, ano: number): number {
-  return e.metas.find((m) => m.ano === ano)?.quantidade ?? META_PADRAO;
+/** A meta do ano, ou nada se você não definiu uma para ele. */
+export function metaDoAno(e: Estado, ano: number): number | undefined {
+  return e.metas.find((m) => m.ano === ano)?.quantidade;
 }
 
 /* ---------- ações (gravam no repositório e recarregam) ---------- */
@@ -130,8 +131,10 @@ export async function removerLivro(id: string) {
   await repo.livros.remover(id);
   await recarregar();
 }
-export async function salvarMeta(meta: Meta) {
-  await repo.metas.salvar(meta);
+/** Sem quantidade, o ano fica sem meta. */
+export async function salvarMeta(ano: number, quantidade: number | null) {
+  if (quantidade === null) await repo.metas.remover(ano);
+  else await repo.metas.salvar({ ano, quantidade });
   await recarregar();
 }
 export async function salvarPrefs(p: Partial<Preferencias>) {

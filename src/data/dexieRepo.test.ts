@@ -33,6 +33,14 @@ describe("repositório Dexie", () => {
     expect(await repo.config.preferencias()).toEqual({ nome: "Ana", corFundo: "#000000" });
   });
 
+  it("remover a meta de um ano não mexe na dos outros", async () => {
+    await repo.metas.salvar({ ano: 2025, quantidade: 10 });
+    await repo.metas.salvar({ ano: 2026, quantidade: 30 });
+    await repo.metas.remover(2026);
+    expect(await repo.metas.obter(2026)).toBeUndefined();
+    expect((await repo.metas.obter(2025))?.quantidade).toBe(10);
+  });
+
   it("backup exporta e importa capas, imagens, metas e preferências", async () => {
     const capa = new Blob([new Uint8Array([1, 2, 3, 4, 5])], { type: "image/jpeg" });
     await repo.livros.salvar(livro("1", capa));

@@ -9,7 +9,7 @@ Funciona offline e guarda tudo no seu computador (IndexedDB).
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm test           # 53 testes (lógica, junção de fontes, repositório, estatísticas)
+npm test           # 54 testes (lógica, junção de fontes, repositório, estatísticas)
 npm run build      # typecheck + build em dist/
 ```
 
@@ -30,7 +30,7 @@ do mouse sobre ela ou as setas do teclado. O `+` do meio adiciona um livro. O Pe
 | Estante | Lidos no ano e em andamento, filtro por gênero, os três gatos da casa (`components/Gatos.tsx`) |
 | Quero ler | Próximos livros e abandonados, com "Começar a ler" e "Retomar" |
 | Resenhas | Notas e textos, por data ou por nota |
-| Números | Estatísticas do ano e meta |
+| Números | Estatísticas do ano e meta (opcional, uma por ano) |
 | Decorar | Tema, gatos, fundo e madeira |
 | Loja do Sherex | Na última porta do armário ou no saldo de traças, no alto |
 

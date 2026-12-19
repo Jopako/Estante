@@ -32,6 +32,19 @@ export function PerfilPage() {
 
   const ano = new Date().getFullYear();
 
+  /** Só ao sair do campo ou no Enter, para não gravar um número pela metade. */
+  function guardarMeta(campo: HTMLInputElement) {
+    const atual = metaDoAno(e, ano);
+    const v = campo.value === "" ? null : Number(campo.value);
+    if (campo.validity.badInput || (v !== null && !(Number.isInteger(v) && v >= 1 && v <= 500))) {
+      campo.value = atual ? String(atual) : "";
+      aviso("A meta precisa ser um número de 1 a 500.");
+      return;
+    }
+    if (v === (atual ?? null)) return;
+    void salvarMeta(ano, v).then(() => aviso(v ? `Meta de ${ano}: ${v} ${v === 1 ? "livro" : "livros"}.` : `${ano} ficou sem meta.`));
+  }
+
   async function enviarFoto(file: File | undefined) {
     if (!file) return;
     try {
@@ -85,7 +98,7 @@ export function PerfilPage() {
           </div>
         </div>
         <div className="card"><h3>Cor do ícone</h3><Cores opcoes={CORES_AVATAR} valor={e.prefs.corAvatar} aoEscolher={(c) => salvarPrefs({ corAvatar: c })} /></div>
-        <div className="card"><div className="field"><label htmlFor="meta">Meta de livros em {ano}</label><input key={versao} id="meta" type="number" min={1} max={500} defaultValue={metaDoAno(e, ano)} onChange={(ev) => { const v = parseInt(ev.target.value, 10); if (v >= 1) void salvarMeta({ ano, quantidade: v }); }} /></div></div>
+        <div className="card"><div className="field"><label htmlFor="meta">Meta de livros em {ano}</label><input key={versao} id="meta" type="number" min={1} max={500} defaultValue={metaDoAno(e, ano)} placeholder="Sem meta" onBlur={(ev) => guardarMeta(ev.target)} onKeyDown={(ev) => { if (ev.key === "Enter") ev.currentTarget.blur(); }} /></div><p className="note">Deixe vazio para ficar sem meta.</p></div>
         {(semCapa.length > 0 || progresso) && (
           <div className="card">
             <h3>Capas</h3><p className="sub">{semCapa.length === 1 ? "1 livro está sem capa guardada." : `${semCapa.length} livros estão sem capa guardada.`}</p>

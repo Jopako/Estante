@@ -87,7 +87,6 @@ export const PREFERENCIAS_PADRAO: Preferencias = {
   salas: {},
 };
 
-export const META_PADRAO = 24;
 
 /** Livro + a leitura que o coloca na estante de um ano. */
 export interface Item {

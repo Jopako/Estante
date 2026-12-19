@@ -52,6 +52,7 @@ export function criarRepositorioDexie(db: EstanteDB = new EstanteDB()): Reposito
       salvar: async (m) => {
         await db.metas.put(m);
       },
+      remover: (ano) => db.metas.delete(ano),
     },
     config: {
       preferencias: async () => ((await db.config.get("preferencias"))?.valor as Partial<Preferencias>) ?? {},

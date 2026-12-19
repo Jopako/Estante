@@ -62,10 +62,12 @@ export function EstatisticasPage() {
       ) : (
         <div className="grid">
           <div className="card goalbox">
-            <h3>Meta do ano</h3>
-            <div className="big">{s.livros} <small>de {meta} livros</small></div>
+            <h3>{meta ? "Meta do ano" : "Lidos no ano"}</h3>
+            <div className="big">{s.livros} <small>{meta ? `de ${meta} ${meta === 1 ? "livro" : "livros"}` : s.livros === 1 ? "livro" : "livros"}</small></div>
+            {meta ? <>
             <div className="bar" role="progressbar" aria-label="Progresso da meta" aria-valuenow={s.livros} aria-valuemax={meta}><i style={{ width: `${Math.min(100, (s.livros / meta) * 100)}%` }} /></div>
             <p className="note">{s.livros >= meta ? "Meta batida." : meta - s.livros === 1 ? "Falta 1 livro." : `Faltam ${meta - s.livros} livros.`}</p>
+            </> : <p className="note">{ano === new Date().getFullYear() ? "Sem meta. Dá para definir uma no Perfil." : "Sem meta neste ano."}</p>}
           </div>
           <div className="card"><h3>Resumo</h3>
             <dl>

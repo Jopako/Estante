@@ -20,6 +20,7 @@ export interface Repositorio {
   metas: {
     obter(ano: number): Promise<Meta | undefined>;
     salvar(meta: Meta): Promise<void>;
+    remover(ano: number): Promise<void>;
   };
   config: {
     preferencias(): Promise<Partial<Preferencias>>;

@@ -5,8 +5,8 @@ import { Gatos } from "../components/Gatos";
 import { LivroDialog } from "../components/LivroDialog";
 import { Lugar } from "../components/Loja";
 import { Topo } from "../components/Topo";
-import { itensDe, salaAtual, useEstado } from "../data/store";
-import { META_PADRAO, PREFERENCIAS_PADRAO, type Item } from "../domain/types";
+import { itensDe, metaDoAno, salaAtual, useEstado } from "../data/store";
+import { PREFERENCIAS_PADRAO, type Item } from "../domain/types";
 import { Enfeite } from "../lib/loja";
 import { Pix } from "../lib/pixel";
 import { ordenarParaEstante } from "../lib/shelf";
@@ -49,7 +49,7 @@ export function EstantePage({ aoAdicionar }: { aoAdicionar: () => void }) {
   }, []);
 
   const { lugares } = salaAtual(e);
-  const meta = e.metas.find((m) => m.ano === ano)?.quantidade ?? (ano === anoAtual ? META_PADRAO : undefined);
+  const meta = metaDoAno(e, ano);
   const nome = e.prefs.nome === PREFERENCIAS_PADRAO.nome ? "" : e.prefs.nome;
   // O gênero filtrado pode sumir quando o livro é editado ou removido.
   const ativo = genero && generos.includes(genero) ? genero : null;
