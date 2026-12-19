@@ -491,3 +491,10 @@ textarea { max-width: none; min-height: 84px; resize: vertical; }
   .grade { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* ---- cartões do app de computador ---- */
+.copia { margin-top: 14px; padding-top: 14px; border-top: 3px solid var(--contorno); }
+.copia .note { margin: 6px 0 12px; overflow-wrap: anywhere; }
+.passos { margin-top: 10px; }
+.passos summary { width: fit-content; cursor: pointer; color: var(--accent); text-decoration: underline; }
+.passos ol { margin: 8px 0 12px; padding-left: 26px; max-width: 60ch; }

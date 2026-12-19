@@ -1,3 +1,4 @@
+import { NATIVO, temChaves } from "../lib/nativo";
 import { limparIsbn, pareceIsbn, isbn13 } from "./isbn";
 import { anoDeTexto, getJson, idiomaLegivel } from "./http";
 import type { EdicaoBruta, Provedor } from "./types";
@@ -29,9 +30,9 @@ interface Resposta<T> {
 
 const CAMPOS = "id book_id title edition_format pages release_date isbn_10 isbn_13 publisher { name } language { code2 } image { url } contributions { author { name } }";
 
-/** Passa pelo serviço local (servico.ts), que põe o token. */
+/** Quem põe o token é o lado nativo, no app, ou o serviço local (servico.ts), no navegador. */
 async function consultar<T>(query: string, variables: object, sinal: AbortSignal): Promise<T> {
-  const r = await getJson<Resposta<T>>("/servico/hardcover", sinal, {
+  const r = await getJson<Resposta<T>>(NATIVO ? "https://api.hardcover.app/v1/graphql" : "/servico/hardcover", sinal, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ query, variables }),
@@ -63,7 +64,7 @@ function converter(e: HCEdition, livro?: HCLivro): EdicaoBruta {
 export const hardcover: Provedor = {
   id: "hardcover",
   nome: "Hardcover",
-  disponivel: () => __TEM_HARDCOVER__,
+  disponivel: () => (NATIVO ? temChaves().hardcover : __TEM_HARDCOVER__),
   async buscar(q, sinal) {
     if (pareceIsbn(q)) {
       const r = await consultar<{ editions: HCEdition[] }>(`query($v: String!) { editions(where: {isbn_13: {_eq: $v}}, limit: 5) { ${CAMPOS} } }`, { v: isbn13(limparIsbn(q)) }, sinal);

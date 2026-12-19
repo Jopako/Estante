@@ -1,3 +1,6 @@
+import { dataUrlParaBlob } from "./blob";
+import { baixarCapaNativa, NATIVO } from "./nativo";
+
 /** Reduz e recomprime uma foto enviada pelo usuário. `quadrado` recorta o centro (foto de perfil). */
 export async function prepararFoto(file: File, max: number, qualidade: number, quadrado = false): Promise<Blob> {
   const bmp = await createImageBitmap(file);
@@ -16,15 +19,21 @@ export async function prepararFoto(file: File, max: number, qualidade: number, q
   return new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error("Falha ao comprimir"))), "image/jpeg", qualidade));
 }
 
+const serve = (b: Blob) => (b.type.startsWith("image/") && b.size > 1500 ? b : undefined);
+
 async function baixarImagem(url: string): Promise<Blob | undefined> {
   try {
     const r = await fetch(url, { signal: AbortSignal.timeout(15_000) });
     if (!r.ok) return undefined;
-    const b = await r.blob();
-    return b.type.startsWith("image/") && b.size > 1500 ? b : undefined;
+    return serve(await r.blob());
   } catch {
     return undefined;
   }
+}
+
+async function baixarPeloNativo(url: string): Promise<Blob | undefined> {
+  const u = await baixarCapaNativa(url).catch(() => null);
+  return u ? serve(await dataUrlParaBlob(u)) : undefined;
 }
 
 /** A Open Library aceita download direto pelo navegador. As outras passam pelo serviço local (servico.ts). */
@@ -33,7 +42,7 @@ const DIRETO = /^https:\/\/covers\.openlibrary\.org\//;
 /** Baixa a primeira capa candidata que realmente seja uma imagem. */
 export async function baixarCapa(urls: string[]): Promise<{ blob: Blob; url: string } | undefined> {
   for (const url of urls) {
-    const blob = (DIRETO.test(url) ? await baixarImagem(url) : undefined) ?? (await baixarImagem(`/servico/capa?url=${encodeURIComponent(url)}`));
+    const blob = NATIVO ? await baixarPeloNativo(url) : (DIRETO.test(url) ? await baixarImagem(url) : undefined) ?? (await baixarImagem(`/servico/capa?url=${encodeURIComponent(url)}`));
     if (blob) return { blob, url };
   }
   return undefined;

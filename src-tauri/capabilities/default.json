@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "A janela só usa os comandos do próprio app (src/lib.rs). Arquivos, rede e chaves ficam do lado nativo.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

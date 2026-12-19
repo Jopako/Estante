@@ -15,13 +15,15 @@ interface Resposta {
 /*
  * Pequeno serviço local que roda junto com `npm run dev` e `npm run preview`. Existe por dois motivos:
  *  - capas: Google Books e Hardcover não deixam o navegador baixar a imagem (CORS); o servidor pode;
- *  - token: o Hardcover pede que o token não vá para o navegador, então ele é posto aqui.
+ *  - chaves: a do Google e o token do Hardcover são postos aqui, para nunca irem para o navegador nem para o instalador.
  * No Tauri, o equivalente é fazer essas duas chamadas pelo lado nativo.
  */
 
 const HOSTS_DE_CAPA = ["books.google.com", "covers.openlibrary.org", "archive.org", "assets.hardcover.app", "googleusercontent.com"];
 const MAX_CAPA = 10 * 1024 * 1024;
 const MAX_CONSULTA = 20_000;
+
+interface Chaves { google?: string; hardcover?: string }
 
 export function capaPermitida(endereco: string | null): endereco is string {
   try {
@@ -50,7 +52,7 @@ async function buscarCapa(endereco: string): Promise<Response> {
   throw new Error("redirecionamentos demais");
 }
 
-function rotas(token: string | undefined) {
+function rotas({ google, hardcover: token }: Chaves) {
   return async (pedido: unknown, res: Resposta, proximo: () => void) => {
     const req = pedido as Pedido;
     const url = new URL(req.url ?? "/", "http://local");
@@ -73,6 +75,14 @@ function rotas(token: string | undefined) {
         const bytes = new Uint8Array(await r.arrayBuffer());
         if (bytes.length > MAX_CAPA) return erro(413, "imagem grande demais");
         return responder(200, tipo, bytes);
+      }
+      if (url.pathname === "/servico/google") {
+        if (!google) return erro(503, "sem chave");
+        const alvo = new URL("https://www.googleapis.com/books/v1/volumes");
+        for (const n of ["q", "maxResults", "printType"]) alvo.searchParams.set(n, url.searchParams.get(n) ?? "");
+        alvo.searchParams.set("key", google);
+        const r = await fetch(alvo, { signal: AbortSignal.timeout(15_000) });
+        return responder(r.status, "application/json", await r.text());
       }
       if (url.pathname === "/servico/hardcover" && req.method === "POST") {
         if (!token) return erro(503, "sem token");
@@ -98,15 +108,21 @@ function rotas(token: string | undefined) {
 }
 
 export function servicoLocal(): Plugin {
-  let token: string | undefined;
+  let chaves: Chaves = {};
+  const limpar = (s?: string) => s?.replace(/["'\s]|^Bearer /g, "") || undefined;
   return {
     name: "estante-servico-local",
     config(config, { mode }) {
       const env = loadEnv(mode, config.root ?? ".", "");
-      token = (env.HARDCOVER_TOKEN || env.VITE_HARDCOVER_TOKEN)?.replace(/["'\s]|^Bearer /g, "") || undefined;
-      return { define: { __TEM_HARDCOVER__: JSON.stringify(!!token) } };
+      // Os nomes com VITE_ são os antigos e continuam valendo.
+      chaves = { google: limpar(env.GOOGLE_BOOKS_KEY || env.VITE_GOOGLE_BOOKS_KEY), hardcover: limpar(env.HARDCOVER_TOKEN || env.VITE_HARDCOVER_TOKEN) };
+      return {
+        // O Vite põe no código o que começa com este prefixo. Nada no .env começa com ele, de propósito.
+        envPrefix: "PUBLICO_",
+        define: { __TEM_GOOGLE__: JSON.stringify(!!chaves.google), __TEM_HARDCOVER__: JSON.stringify(!!chaves.hardcover) },
+      };
     },
-    configureServer: (s) => { s.middlewares.use(rotas(token)); },
-    configurePreviewServer: (s) => { s.middlewares.use(rotas(token)); },
+    configureServer: (s) => { s.middlewares.use(rotas(chaves)); },
+    configurePreviewServer: (s) => { s.middlewares.use(rotas(chaves)); },
   };
 }

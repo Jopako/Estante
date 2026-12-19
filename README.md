@@ -1,23 +1,91 @@
 # Estante
 
-Biblioteca digital para registrar os livros lidos no ano, com uma estante visual (lombadas geradas
-a partir da capa e da quantidade de páginas), estatísticas, personalização e busca em várias APIs.
-Funciona offline e guarda tudo no seu computador (IndexedDB).
+Sua estante de livros em pixel art. Cada livro que você termina vira uma lombada na estante do ano, com a cor da capa e a
+grossura das páginas. Três gatos moram em cima dela, e uma lagartixa chamada Sherex vende enfeites em troca das páginas que você leu.
 
-## Rodar
+![A estante de 2026, com livros, três gatos e a loja do Sherex](docs/estante.png)
+
+De graça, sem conta e sem anúncios. Seus livros ficam só no seu computador.
+
+## Baixar
+
+Os instaladores estão em [**Releases**](https://github.com/Jopako/Estante/releases/latest), na parte "Assets".
+
+**Windows 10 ou 11:** baixe o arquivo que termina em `.exe` e abra. Como o app não tem assinatura paga, o Windows pode avisar
+que não o reconhece: clique em **Mais informações** e depois em **Executar assim mesmo**.
+
+**Ubuntu 22.04 ou mais novo, Debian 12, Mint 21 e parecidos:** baixe o arquivo que termina em `.deb` e, na pasta dele, rode:
+
+```bash
+sudo apt install ./Estante_*_amd64.deb
+```
+
+Para atualizar, instale a versão nova por cima. Seus livros continuam lá.
+
+### Preciso de alguma chave?
+
+Não. A busca já funciona com a Open Library e a BrasilAPI, e dá para cadastrar qualquer livro à mão. Para achar mais livros e
+capas, o app também usa o Google Books e o Hardcover, que pedem uma chave sua, gratuita. O passo a passo está no app, em
+**Perfil > Chaves de busca**.
+
+### Onde ficam meus dados
+
+| O quê | Linux | Windows |
+|---|---|---|
+| Livros, leituras, metas, decoração e fotos (`estante.db`) | `~/.local/share/io.github.jopako.estante` | `%APPDATA%\io.github.jopako.estante` |
+| Chaves (`chaves.json`) | `~/.config/io.github.jopako.estante` | `%APPDATA%\io.github.jopako.estante` |
+| Cópias automáticas | `Documentos/Estante` | `Documentos\Estante` |
+
+O app faz uma cópia de segurança por dia de uso e guarda as últimas 30. Ela é refeita 3 segundos depois de cada mudança e ao fechar.
+Antes de apagar tudo ou de restaurar um backup, guarda também um `estante-antes-de-apagar-...json`. Todas voltam por
+**Perfil > Restaurar backup**.
+
+Só saem do seu computador as buscas que você faz: o título ou ISBN vai para as fontes ligadas, e as capas são baixadas delas.
+
+---
+
+# Para quem programa
+
+Feito com React, TypeScript, Vite e Tauri 2 (`src-tauri/`).
+
+## App de computador
+
+O app e o navegador não dividem os dados. Para passar de um para o outro, exporte em um e restaure no outro.
+
+Para gerar o instalador, instale o [Rust](https://rustup.rs) e o que o Tauri pede no Linux, e rode:
+
+```bash
+sudo apt install libwebkit2gtk-4.1-dev build-essential libssl-dev librsvg2-dev file
+npm run app          # abre o app em modo de desenvolvimento
+npm run app:build    # gera o .deb em src-tauri/target/release/bundle/deb
+```
+
+### Publicar uma versão
+
+```bash
+npm version patch            # ou minor, ou major: muda a versão, cria o commit e a tag
+git push --follow-tags
+```
+
+O GitHub gera os instaladores de Windows e Linux (`.github/workflows/instaladores.yml`) e deixa um **rascunho** em Releases.
+Baixe, teste e clique em **Publish release**. As chaves do `.env` nunca entram no instalador.
+
+O ícone é desenhado por `ferramentas/icone.py`.
+
+## Rodar no navegador
 
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm test           # 54 testes (lógica, junção de fontes, repositório, estatísticas)
+npm test           # 60 testes; mais 11 do lado nativo com: cd src-tauri && cargo test
 npm run build      # typecheck + build em dist/
 ```
 
-Chaves em `.env`: `VITE_GOOGLE_BOOKS_KEY` (sem ela o Google costuma responder "limite atingido") e
-`HARDCOVER_TOKEN` (o nome antigo, `VITE_HARDCOVER_TOKEN`, ainda funciona). Nunca ponha chaves reais em `.env.example`.
+Chaves em `.env`, só para rodar no navegador: `GOOGLE_BOOKS_KEY` e `HARDCOVER_TOKEN` (os nomes antigos, com `VITE_` na frente,
+ainda funcionam). Sem elas, essas duas fontes ficam desligadas. Nunca ponha chaves reais em `.env.example`.
 
 `servico.ts` é um serviço local que sobe junto com `npm run dev` e `npm run preview`. Ele baixa as capas que o
-navegador não pode baixar (Google e Hardcover bloqueiam por CORS) e guarda o token do Hardcover fora do navegador.
+navegador não pode baixar (Google e Hardcover bloqueiam por CORS) e guarda as chaves fora do navegador.
 Abrir a pasta `dist/` em outro servidor deixa de fora essas duas coisas.
 
 ## Telas
@@ -54,10 +122,10 @@ ano vira, a sala é guardada, com os itens e as cores, e o ano novo começa igua
 
 | Tema | Decisão |
 |---|---|
-| Stack | React 18 + TypeScript + Vite, Dexie (IndexedDB) |
-| Dados | Atrás da interface `Repositorio` (`src/data/repo.ts`). Para o Tauri, escreva uma implementação SQLite e troque em `src/data/index.ts` |
+| Stack | React 18 + TypeScript + Vite, SQLite no app (Tauri 2) e Dexie (IndexedDB) no navegador |
+| Dados | Atrás da interface `Repositorio` (`src/data/repo.ts`). `nativoRepo.ts` no app, `dexieRepo.ts` no navegador; quem escolhe é `src/data/index.ts` |
 | Modelo | `Livro` (a edição) separado de `Leitura` (cada vez que você lê), IDs em UUID, `criadoEm`/`atualizadoEm` em tudo |
-| Fontes | `src/providers/`: Google Books, Open Library, BrasilAPI (só ISBN) e Hardcover (precisa de token) |
+| Fontes | `src/providers/`: Google Books, Open Library, BrasilAPI (só ISBN) e Hardcover. Google e Hardcover precisam de chave |
 | Junção | `src/providers/merge.ts` agrupa por obra, junta edições pelo ISBN-13 e completa campos que uma fonte não trouxe |
 | Lombada | Largura = páginas / 9 (24 a 70 px). Cor = dominante da capa; sem capa, cor automática |
 | Visual | Pixel art. Os desenhos (ícones, gatos, roda) são mapas de letras em `src/lib/pixel.tsx` e `src/lib/gatos.ts`. Capas e fotos são convertidas só na exibição: o arquivo original continua guardado |
@@ -78,6 +146,6 @@ Mercado Editorial (o navegador bloqueia), Inventaire e Wikidata (abertas, mas co
 
 ## Próximos passos
 
-1. Empacotar com Tauri 2 (Windows e Linux), escrever o repositório SQLite e levar o `servico.ts` para o lado nativo.
+1. Instalador para Windows.
 2. Mais itens na loja.
 3. Mobile.

@@ -5,6 +5,7 @@ import { corDaCapa, corPorTexto } from "../lib/color";
 import { mapearGenero } from "../lib/genre";
 import { baixarCapa, prepararFoto } from "../lib/image";
 import { novoId } from "../lib/id";
+import { NATIVO } from "../lib/nativo";
 import { PROVEDORES, buscarEmTodas, type EstadoFonte } from "../providers";
 import { capasDe } from "../providers/merge";
 import type { Edicao, Obra } from "../providers/types";
@@ -66,12 +67,15 @@ export function AdicionarLivro({ ano, aoFechar, statusInicial = "lido" }: { ano:
         </form>
         <div className="provs" role="group" aria-label="Fontes de busca">
           {PROVEDORES.map((p) => (
-            <label className="pchip" key={p.id} title={p.disponivel() ? undefined : "Precisa de token no arquivo .env"}>
+            <label className="pchip" key={p.id} title={p.disponivel() ? undefined : NATIVO ? "Ponha a chave no Perfil" : "Precisa de chave no arquivo .env"}>
               <input type="checkbox" checked={!!ativos[p.id]} disabled={!p.disponivel()} onChange={(e) => setAtivos({ ...ativos, [p.id]: e.target.checked })} />
-              {p.nome}{!p.disponivel() && " (sem token)"}
+              {p.nome}{!p.disponivel() && " (sem chave)"}
             </label>
           ))}
         </div>
+        {NATIVO && PROVEDORES.some((p) => !p.disponivel()) && (
+          <p className="note">Para achar mais livros e capas, ligue as outras fontes com chaves gratuitas. <button className="linkbtn" type="button" onClick={() => { aoFechar(); location.hash = "perfil"; }}>Pôr no Perfil</button></p>
+        )}
         <div className="pstat" aria-live="polite">
           {PROVEDORES.filter((p) => estados[p.id]).map((p) => {
             const s = estados[p.id];

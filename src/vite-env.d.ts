@@ -1,6 +1,4 @@
 /// <reference types="vite/client" />
-interface ImportMetaEnv {
-  readonly VITE_GOOGLE_BOOKS_KEY?: string;
-}
-/** Definido em servico.ts: há token do Hardcover no .env? O token em si não chega ao navegador. */
+/** Definidos em servico.ts: há chaves no .env? As chaves em si nunca chegam ao navegador nem ao instalador. */
+declare const __TEM_GOOGLE__: boolean;
 declare const __TEM_HARDCOVER__: boolean;

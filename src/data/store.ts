@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { lerChaves, NATIVO } from "../lib/nativo";
 import { repo } from "./index";
 import type { Backup, ImagemChave } from "./repo";
 import { arrumar, atualizarLugares, carteira, ITENS, lugaresPara, type ItemId, type LugarId } from "../domain/loja";
@@ -8,6 +9,8 @@ import { PREFERENCIAS_PADRAO, type Item, type Leitura, type Livro, type Meta, ty
 
 export interface Estado {
   carregado: boolean;
+  /** Por que os dados não abriram. */
+  erro?: string;
   livros: Livro[];
   leituras: Leitura[];
   metas: Meta[];
@@ -75,6 +78,16 @@ export async function recarregar(): Promise<void> {
     fundoUrl: nova(fundo),
     avatarUrl: nova(avatar),
   });
+}
+
+/** Primeira leitura, ao abrir o app. */
+export async function iniciar() {
+  try {
+    if (NATIVO) await lerChaves();
+    await recarregar();
+  } catch (x) {
+    publicar({ ...estado, erro: String(x) });
+  }
 }
 
 export function useEstado(): Estado {

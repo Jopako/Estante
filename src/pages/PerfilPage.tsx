@@ -1,6 +1,8 @@
 import { useRef, useState } from "react";
+import { ChavesDeBusca, CopiaAutomatica } from "../components/CartoesDoApp";
 import { Cores } from "../components/Cores";
 import { alternarModoTeste, apagarTudo, definirImagem, exportarBackup, importarBackup, metaDoAno, salvarLivro, salvarMeta, salvarPrefs, useEstado } from "../data/store";
+import { exportarArquivo, NATIVO } from "../lib/nativo";
 import { completarCapa } from "../lib/capas";
 import { GLYPHS, Pix } from "../lib/pixel";
 import { prepararFoto } from "../lib/image";
@@ -55,11 +57,20 @@ export function PerfilPage() {
   }
 
   async function baixarBackup() {
+    const nome = `estante-backup-${hoje()}.json`;
+    if (NATIVO) {
+      try {
+        if (await exportarArquivo(nome)) aviso("Backup salvo.");
+      } catch {
+        aviso("Não consegui salvar nesse lugar. Tente outra pasta.");
+      }
+      return;
+    }
     const b = await exportarBackup();
     const url = URL.createObjectURL(new Blob([JSON.stringify(b)], { type: "application/json" }));
     const a = document.createElement("a");
     a.href = url;
-    a.download = `estante-backup-${hoje()}.json`;
+    a.download = nome;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
@@ -113,7 +124,9 @@ export function PerfilPage() {
             <input ref={backup} type="file" accept="application/json,.json" hidden onChange={(ev) => { void lerBackup(ev.target.files?.[0]); ev.target.value = ""; }} />
           </div>
           <p className="note">Restaurar substitui tudo o que está aqui agora.</p>
+          {NATIVO && <CopiaAutomatica />}
         </div>
+        {NATIVO && <ChavesDeBusca />}
         {(import.meta.env.DEV || e.prefs.modoTeste) && (
           <div className="card"><h3>Modo de teste</h3><p className="sub">Traças infinitas para experimentar a loja. Ao desligar, o que você pegou no teste some e a sala volta a ser como era.</p>
             <label className="liga"><input type="checkbox" checked={!!e.prefs.modoTeste} onChange={() => void alternarModoTeste()} /> Traças infinitas</label>

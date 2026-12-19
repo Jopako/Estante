@@ -17,3 +17,6 @@ estante-backup*.json
 .DS_Store
 .vscode
 .idea
+
+# instaladores
+*.deb

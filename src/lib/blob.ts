@@ -6,6 +6,10 @@ export async function blobParaDataUrl(blob: Blob): Promise<string> {
 }
 
 export async function dataUrlParaBlob(url: string): Promise<Blob> {
-  const res = await fetch(url);
-  return res.blob();
+  const [, tipo, dados] = url.match(/^data:([^;,]*);base64,(.*)$/s) ?? [];
+  if (dados === undefined) throw new Error("Imagem inválida no arquivo.");
+  const bin = atob(dados);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new Blob([bytes], { type: tipo });
 }

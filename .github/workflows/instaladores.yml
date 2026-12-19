@@ -1,0 +1,74 @@
+# Gera os instaladores de Windows e Linux.
+# - Ao enviar uma versão (tag v1.2.3): cria um rascunho de Release com os dois. Ele só aparece para os outros quando você publicar.
+# - Pelo botão "Run workflow", na aba Actions: só gera, para testar. Os arquivos ficam no fim da página da execução.
+name: Instaladores
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gerar:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # O 22.04 de propósito: o que é gerado nele também roda nos mais novos.
+          - { sistema: ubuntu-22.04, pacote: deb, arquivo: "src-tauri/target/release/bundle/deb/*.deb" }
+          - { sistema: windows-latest, pacote: nsis, arquivo: "src-tauri/target/release/bundle/nsis/*.exe" }
+    runs-on: ${{ matrix.sistema }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Conferir se a versão bate com a tag
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        run: |
+          versao="v$(node -p "require('./package.json').version")"
+          if [ "$versao" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::A tag é $GITHUB_REF_NAME, mas o package.json diz $versao"
+            exit 1
+          fi
+      - name: Instalar o que o Tauri pede
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential libssl-dev librsvg2-dev file
+      - name: Atualizar o Rust
+        run: rustup update stable --no-self-update && rustup default stable
+      - run: npm ci
+      - run: npm test
+      # No Windows, o executável de teste não abre sem o manifesto que só o app final tem.
+      - name: Testar o lado nativo
+        if: runner.os == 'Linux'
+        working-directory: src-tauri
+        run: cargo test --locked
+      - run: npx tauri build --bundles ${{ matrix.pacote }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: instalador-${{ matrix.pacote }}
+          path: ${{ matrix.arquivo }}
+          if-no-files-found: error
+
+  rascunho:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: gerar
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: instaladores
+          merge-multiple: true
+      - name: Criar o rascunho da Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" instaladores/* --repo "$GITHUB_REPOSITORY" --title "Estante ${GITHUB_REF_NAME#v}" --generate-notes --draft --verify-tag

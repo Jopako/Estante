@@ -1,3 +1,4 @@
+import { NATIVO, temChaves } from "../lib/nativo";
 import { limparIsbn, pareceIsbn, isbn13 } from "./isbn";
 import { anoDeTexto, getJson, idiomaLegivel } from "./http";
 import type { EdicaoBruta, Provedor } from "./types";
@@ -19,20 +20,19 @@ interface GVolume {
   };
 }
 
-/** Tira aspas que sobrem no .env: com elas o Google recusa a chave. */
-const KEY = import.meta.env.VITE_GOOGLE_BOOKS_KEY?.replace(/["'\s]/g, "");
+/** Quem põe a chave é o lado nativo, no app, ou o serviço local (servico.ts), no navegador. */
+const ENDERECO = "https://www.googleapis.com/books/v1/volumes";
 
 export const google: Provedor = {
   id: "google",
   nome: "Google Books",
-  disponivel: () => true,
+  disponivel: () => (NATIVO ? temChaves().google : __TEM_GOOGLE__),
   async buscar(q, sinal) {
     const termo = pareceIsbn(q) ? `isbn:${limparIsbn(q)}` : q;
-    const url = new URL("https://www.googleapis.com/books/v1/volumes");
+    const url = new URL(NATIVO ? ENDERECO : `${location.origin}/servico/google`);
     url.searchParams.set("q", termo);
     url.searchParams.set("maxResults", "20");
     url.searchParams.set("printType", "books");
-    if (KEY) url.searchParams.set("key", KEY);
     const data = await getJson<{ items?: GVolume[] }>(url.toString(), sinal);
     const out: EdicaoBruta[] = [];
     for (const v of data.items ?? []) {

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { glyph, Pix } from "./lib/pixel";
+import { FALHA } from "./lib/nativo";
 import { useEstado } from "./data/store";
 import type { LugarId } from "./domain/loja";
 import type { Tema } from "./domain/types";
@@ -18,6 +19,11 @@ export function aviso(texto: string) {
   }, 4000);
 }
 export function Aviso() {
+  useEffect(() => {
+    const f = (ev: Event) => aviso(`Não foi salvo: ${(ev as CustomEvent<string>).detail}`);
+    window.addEventListener(FALHA, f);
+    return () => window.removeEventListener(FALHA, f);
+  }, []);
   const m = useSyncExternalStore((f) => (fs.add(f), () => fs.delete(f)), () => msg);
   return m ? <div className="toast" role="status">{m}</div> : null;
 }
